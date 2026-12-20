@@ -1,0 +1,218 @@
+.dd-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--drill-down-z, 50);
+  background: transparent;
+}
+
+.dd-overlay[data-visible] {
+  background: var(--drill-down-backdrop, rgb(0 0 0 / 0.5));
+  transition: opacity var(--drill-down-duration, 300ms) ease;
+}
+
+.dd-overlay[data-visible][data-starting-style],
+.dd-overlay[data-visible][data-ending-style] {
+  opacity: 0;
+}
+
+.dd-overlay[data-visible][data-state="open"] {
+  animation: dd-fade-in var(--drill-down-duration, 300ms) ease;
+}
+
+.dd-overlay[data-visible][data-state="closed"] {
+  animation: dd-fade-out var(--drill-down-duration, 300ms) ease;
+}
+
+.dd-panel {
+  position: fixed;
+  inset-block: 0;
+  z-index: var(--drill-down-z, 50);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(100%, var(--drill-down-width, 28rem));
+  height: 100%;
+  background: var(--drill-down-bg, Canvas);
+  color: var(--drill-down-fg, CanvasText);
+  box-shadow: var(
+    --drill-down-shadow,
+    0 10px 30px rgb(0 0 0 / 0.2),
+    0 4px 8px rgb(0 0 0 / 0.1)
+  );
+  outline: none;
+  transition: transform var(--drill-down-duration, 300ms)
+    cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.dd-panel[data-side="right"] {
+  inset-inline-end: 0;
+  --dd-offscreen: 100%;
+}
+
+.dd-panel[data-side="left"] {
+  inset-inline-start: 0;
+  --dd-offscreen: -100%;
+}
+
+.dd-panel[data-starting-style],
+.dd-panel[data-ending-style] {
+  transform: translateX(var(--dd-offscreen));
+}
+
+.dd-panel[data-state="open"] {
+  animation: dd-slide-in var(--drill-down-duration, 300ms)
+    cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.dd-panel[data-state="closed"] {
+  animation: dd-slide-out var(--drill-down-duration, 300ms) ease-in;
+}
+
+.dd-header {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
+  align-items: start;
+  flex-shrink: 0;
+  min-height: 3.5rem;
+  padding: calc(env(safe-area-inset-top, 0px) + 0.375rem) 0.5rem 0.375rem;
+  background: var(
+    --drill-down-header-bg,
+    color-mix(in srgb, currentColor 6%, transparent)
+  );
+}
+
+.dd-header-start,
+.dd-header-end {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.dd-header-end {
+  justify-content: flex-end;
+}
+
+.dd-title {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  min-height: 2.75rem;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.dd-description {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.dd-title-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.dd-title-meta {
+  font-size: 0.75rem;
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+.dd-icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.dd-icon-button:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.dd-icon-button:focus-visible {
+  outline: 2px solid var(--drill-down-focus, Highlight);
+  outline-offset: 2px;
+}
+
+.dd-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* The bottom adds the safe-area inset to the gap instead of taking the larger
+   of the two, which would drop the gap on an iPhone. */
+.dd-footer {
+  position: sticky;
+  bottom: 0;
+  padding: 0 1rem;
+  transform: translateY(100%);
+  transition:
+    transform var(--drill-down-duration, 300ms) ease,
+    padding var(--drill-down-duration, 300ms) ease;
+}
+
+.dd-footer[data-open] {
+  padding: 0.5rem 1rem calc(env(safe-area-inset-bottom, 0px) + 1rem);
+  transform: none;
+}
+
+.dd-footer:empty {
+  display: none;
+}
+
+@keyframes dd-slide-in {
+  from {
+    transform: translateX(var(--dd-offscreen));
+  }
+}
+
+@keyframes dd-slide-out {
+  to {
+    transform: translateX(var(--dd-offscreen));
+  }
+}
+
+@keyframes dd-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes dd-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dd-panel,
+  .dd-overlay,
+  .dd-footer {
+    transition-duration: 0s;
+    animation-duration: 0s;
+  }
+}

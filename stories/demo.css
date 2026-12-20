@@ -1,0 +1,230 @@
+.demo-capture {
+  --ink: light-dark(#1c1c1f, #ececef);
+  --muted: light-dark(#5d5d64, #9a9aa3);
+  --panel: light-dark(#ffffff, #1f2023);
+  --line: light-dark(#e4e3de, #2e2f33);
+  --accent: light-dark(#2f6fde, #7aa7ff);
+
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 8px;
+}
+
+.demo-phone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  inline-size: 340px;
+  block-size: 600px;
+  overflow: hidden;
+  border: 10px solid light-dark(#1c1c1f, #050506);
+  border-radius: 44px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.45);
+}
+
+.demo-browser {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 12px 10px;
+  border-block-end: 1px solid var(--line);
+  background: light-dark(#f6f6f4, #18191b);
+}
+
+.demo-back {
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color 160ms,
+    transform 160ms;
+}
+
+.demo-back svg {
+  inline-size: 22px;
+  block-size: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.demo-back:hover,
+.demo-back[data-pressed] {
+  background: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.14));
+}
+
+.demo-back[data-pressed] {
+  transform: scale(0.9);
+}
+
+.demo-url {
+  flex: 1;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: light-dark(#ebebe7, #26272a);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.demo-screen {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+}
+
+.demo-page {
+  padding: 16px 16px 0;
+}
+
+.demo-page h1 {
+  margin: 4px 4px 12px;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+}
+
+.demo-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.demo-list button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  inline-size: 100%;
+  padding: 12px 4px;
+  border: 0;
+  border-block-end: 1px solid var(--line);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.demo-row-text {
+  display: grid;
+}
+
+.demo-row-subject {
+  color: var(--muted);
+}
+
+.demo-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 50%;
+  background: light-dark(#dfe8fb, #24324d);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.demo-history {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.demo-history li {
+  padding: 4px 10px;
+  border: 1px solid light-dark(#d9d8d2, #34353a);
+  border-radius: 999px;
+  color: light-dark(#5d5d64, #9a9aa3);
+  animation: demo-fade-in 200ms ease-out;
+}
+
+.demo-history li[aria-current] {
+  border-color: transparent;
+  background: light-dark(#1c1c1f, #ececef);
+  color: light-dark(#fff, #141517);
+}
+
+@keyframes demo-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Fixed panels position against the nearest transformed ancestor, so the
+   panel fills the phone's screen instead of the window. */
+.demo-screen {
+  transform: translateZ(0);
+}
+
+.demo-screen .dd-panel {
+  --drill-down-bg: var(--panel);
+  --drill-down-fg: var(--ink);
+  --drill-down-width: 100%;
+}
+
+.demo-panel-body {
+  padding: 8px 16px 16px;
+}
+
+.demo-chevron {
+  margin-inline-start: auto;
+  color: var(--muted);
+}
+
+.demo-field {
+  display: grid;
+  gap: 6px;
+  margin-block: 8px 16px;
+}
+
+.demo-field input {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.demo-save {
+  inline-size: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--accent);
+  color: light-dark(#fff, #0d1424);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.demo-open {
+  margin: 16px 4px;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-history li {
+    animation: none;
+  }
+}

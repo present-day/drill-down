@@ -1,0 +1,67 @@
+import type { CSSProperties, ReactNode } from 'react'
+
+export const DRILL_DOWN_SIDE = {
+  LEFT: 'left',
+  RIGHT: 'right',
+} as const
+export type DrillDownSide =
+  (typeof DRILL_DOWN_SIDE)[keyof typeof DRILL_DOWN_SIDE]
+
+export type DrillDownLabels = {
+  /** Accessible name of the header's back button. Defaults to "Back". */
+  back?: string
+  /** Accessible name of the header's close button. Defaults to "Close". */
+  close?: string
+}
+
+export type DrillDownProps = {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  /** Edge the panel slides in from. Defaults to `right`. */
+  side?: DrillDownSide
+  title?: ReactNode
+  /** Read by screen readers only. */
+  description?: ReactNode
+  /** Replaces the back button at the header's start. */
+  headerPrefix?: ReactNode
+  /** Replaces the close button at the header's end. */
+  headerSuffix?: ReactNode
+  /**
+   * Shows a back button in the header. With `level` above 0, Back in the
+   * browser calls it too, one level at a time.
+   */
+  onBack?: () => void
+  /**
+   * How many steps the person has drilled in, starting at 0. Each level above
+   * 0 gets its own history entry, so Back goes up a level (through `onBack`)
+   * before it closes the panel. Defaults to 0.
+   */
+  level?: number
+  /** Sticks to the bottom and slides away before `onBack` runs. */
+  footer?: ReactNode
+  children?: ReactNode
+  className?: string
+  style?: CSSProperties
+  /**
+   * Defaults to true: focus stays in the panel and the page behind it can't
+   * scroll. `false` leaves the page scrollable and interactive.
+   */
+  modal?: boolean
+  /** Dims the page behind the panel. Defaults to false. */
+  overlay?: boolean
+  /** Lifts the footer above the on-screen keyboard. Defaults to false. */
+  keyboardAware?: boolean
+  /**
+   * Defaults to true: Back closes the panel instead of leaving the page. Pass
+   * false when the open state already lives in the URL, so the router owns
+   * Back.
+   */
+  backClose?: boolean
+  /** Checked when Back would close the panel. */
+  isDirty?: () => boolean
+  /** Called instead of closing when Back arrives while `isDirty` is true. */
+  onDirtyBack?: () => void
+  labels?: DrillDownLabels
+  /** Element the panel renders into. Defaults to `document.body`. */
+  container?: HTMLElement | null
+}
