@@ -1,0 +1,80 @@
+import * as Dialog from '@radix-ui/react-dialog'
+import { forwardRef, useRef } from 'react'
+
+import { BackEntries } from '../core/BackEntries'
+import { isOwnEscape } from '../core/escape'
+import { Layout } from '../core/Layout'
+import { mergeRefs } from '../core/mergeRefs'
+import { panelClassName } from '../core/panelClassName'
+import type { DrillDownProps } from '../core/props'
+
+export const DrillDown = forwardRef<HTMLDivElement, DrillDownProps>(
+  function DrillDown(
+    {
+      open,
+      onOpenChange,
+      side = 'right',
+      modal = true,
+      overlay = false,
+      level = 0,
+      backClose = true,
+      isDirty,
+      onDirtyBack,
+      onBack,
+      className,
+      style,
+      container,
+      ...layout
+    },
+    ref,
+  ) {
+    const panelRef = useRef<HTMLDivElement>(null)
+
+    return (
+      <>
+        <Dialog.Root open={open} onOpenChange={onOpenChange} modal={modal}>
+          <Dialog.Portal container={container}>
+            {/* Radix locks page scroll from the overlay, so a modal panel
+                always has one, invisible unless `overlay` is set. */}
+            {modal && (
+              <Dialog.Overlay
+                className="dd-overlay"
+                data-visible={overlay ? '' : undefined}
+              />
+            )}
+            <Dialog.Content
+              ref={mergeRefs(ref, panelRef)}
+              className={panelClassName(className)}
+              style={style}
+              data-primitive="radix"
+              data-side={side}
+              onEscapeKeyDown={(event) => {
+                if (!isOwnEscape(event, panelRef.current))
+                  event.preventDefault()
+              }}
+            >
+              <Layout
+                {...layout}
+                open={open}
+                onOpenChange={onOpenChange}
+                onBack={onBack}
+                Title={Dialog.Title}
+                Description={Dialog.Description}
+              />
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
+        {backClose && (
+          <BackEntries
+            open={open}
+            level={level}
+            onBack={onBack}
+            onClose={() => onOpenChange(false)}
+            isDirty={isDirty}
+            onDirtyBack={onDirtyBack}
+          />
+        )}
+      </>
+    )
+  },
+)

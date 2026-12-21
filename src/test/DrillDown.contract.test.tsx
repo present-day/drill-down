@@ -1,0 +1,311 @@
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { type ComponentType, useState } from 'react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import { DrillDown as BaseUIDrillDown } from '../base-ui'
+import type { DrillDownProps } from '../core/props'
+import { DrillDown as RadixDrillDown } from '../radix'
+
+/** Both adapters promise the same props, DOM and history behavior. */
+const adapters = [
+  ['radix', RadixDrillDown],
+  ['base-ui', BaseUIDrillDown],
+] as const satisfies readonly (readonly [
+  string,
+  ComponentType<DrillDownProps>,
+])[]
+
+const settle = () => act(() => new Promise((r) => setTimeout(r, 30)))
+const depth = () =>
+  (window.history.state?.__sheetBackCloseDepth as number | undefined) ?? 0
+
+afterEach(async () => {
+  // Unmounting drops the test's history entries a tick later; let those steps
+  // land before the next test opens a panel.
+  cleanup()
+  await settle()
+  window.history.replaceState(null, '', '/')
+})
+
+describe.each(adapters)('%s DrillDown', (_name, DrillDown) => {
+  function Levels({
+    initialLevel = 0,
+    footer,
+    onBackSpy,
+  }: {
+    initialLevel?: number
+    footer?: string
+    onBackSpy?: () => void
+  }) {
+    const [open, setOpen] = useState(true)
+    const [level, setLevel] = useState(initialLevel)
+    return (
+      <>
+        <span data-testid="state">{open ? `open at ${level}` : 'closed'}</span>
+        <button type="button" onClick={() => setLevel((l) => l + 1)}>
+          deeper
+        </button>
+        <DrillDown
+          open={open}
+          onOpenChange={setOpen}
+          title={`Level ${level}`}
+          level={level}
+          footer={footer}
+          onBack={
+            level > 0
+              ? () => {
+                  onBackSpy?.()
+                  setLevel((l) => l - 1)
+                }
+              : undefined
+          }
+        >
+          <p>content {level}</p>
+        </DrillDown>
+      </>
+    )
+  }
+
+  it('labels the dialog with its title and description', () => {
+    render(
+      <DrillDown
+        open
+        onOpenChange={() => {}}
+        title="Tables"
+        description="Pick a table"
+      >
+        body
+      </DrillDown>,
+    )
+    const dialog = screen.getByRole('dialog')
+    expect(dialog).toHaveProperty('className', 'dd-panel')
+    expect(dialog.getAttribute('aria-labelledby')).toBeTruthy()
+    expect(
+      document.getElementById(dialog.getAttribute('aria-labelledby') ?? '')
+        ?.textContent,
+    ).toBe('Tables')
+    expect(
+      document.getElementById(dialog.getAttribute('aria-describedby') ?? '')
+        ?.textContent,
+    ).toBe('Pick a table')
+  })
+
+  it('slides from the side it is given, right by default', () => {
+    const { rerender } = render(
+      <DrillDown open onOpenChange={() => {}} title="t" />,
+    )
+    expect(screen.getByRole('dialog').dataset.side).toBe('right')
+    rerender(<DrillDown open onOpenChange={() => {}} title="t" side="left" />)
+    expect(screen.getByRole('dialog').dataset.side).toBe('left')
+  })
+
+  it('renders into the container it is given', () => {
+    const host = document.createElement('div')
+    document.body.append(host)
+    render(
+      <DrillDown open onOpenChange={() => {}} title="t" container={host} />,
+    )
+    expect(host.contains(screen.getByRole('dialog'))).toBe(true)
+    host.remove()
+  })
+
+  it('offers a close button when there is no way back', () => {
+    const onOpenChange = vi.fn()
+    render(<DrillDown open onOpenChange={onOpenChange} title="t" />)
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+
+  it('offers a back button instead when given onBack', () => {
+    const onBack = vi.fn()
+    render(<DrillDown open onOpenChange={() => {}} title="t" onBack={onBack} />)
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    expect(onBack).toHaveBeenCalledOnce()
+  })
+
+  it('names its buttons from labels', () => {
+    render(
+      <DrillDown
+        open
+        onOpenChange={() => {}}
+        title="t"
+        labels={{ close: 'Fermer' }}
+      />,
+    )
+    expect(screen.getByRole('button', { name: 'Fermer' })).toBeTruthy()
+  })
+
+  it('lets the header ends be replaced', () => {
+    render(
+      <DrillDown
+        open
+        onOpenChange={() => {}}
+        title="t"
+        onBack={() => {}}
+        headerPrefix={<span>start</span>}
+        headerSuffix={<span>end</span>}
+      />,
+    )
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull()
+    expect(screen.getByText('start')).toBeTruthy()
+    expect(screen.getByText('end')).toBeTruthy()
+  })
+
+  it('closes on Back at the top level and stays on the page', async () => {
+    window.history.replaceState(null, '', '/venue')
+    render(<Levels />)
+    await settle()
+    expect(depth()).toBe(1)
+
+    window.history.back()
+    await settle()
+
+    expect(screen.getByTestId('state').textContent).toBe('closed')
+    expect(window.location.pathname).toBe('/venue')
+    expect(depth()).toBe(0)
+  })
+
+  it('goes up one level per Back before it closes', async () => {
+    render(<Levels />)
+    await settle()
+    fireEvent.click(screen.getByText('deeper'))
+    fireEvent.click(screen.getByText('deeper'))
+    await settle()
+    expect(depth()).toBe(3)
+
+    window.history.back()
+    await settle()
+    expect(screen.getByTestId('state').textContent).toBe('open at 1')
+
+    window.history.back()
+    await settle()
+    expect(screen.getByTestId('state').textContent).toBe('open at 0')
+
+    window.history.back()
+    await settle()
+    expect(screen.getByTestId('state').textContent).toBe('closed')
+    expect(depth()).toBe(0)
+  })
+
+  it('opened at a deep level, still stacks the panel entry below the levels', async () => {
+    render(<Levels initialLevel={2} />)
+    await settle()
+    expect(depth()).toBe(3)
+
+    window.history.back()
+    await settle()
+    expect(screen.getByTestId('state').textContent).toBe('open at 1')
+  })
+
+  it('drops its level entry when the header goes back', async () => {
+    render(<Levels initialLevel={1} />)
+    await settle()
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    await settle()
+
+    expect(screen.getByTestId('state').textContent).toBe('open at 0')
+    expect(depth()).toBe(1)
+  })
+
+  it('drops every entry when it closes from a deep level', async () => {
+    function CloseDeep() {
+      const [open, setOpen] = useState(true)
+      return (
+        <DrillDown
+          open={open}
+          onOpenChange={setOpen}
+          title="t"
+          level={2}
+          onBack={() => {}}
+          headerSuffix={
+            <button type="button" onClick={() => setOpen(false)}>
+              done
+            </button>
+          }
+        />
+      )
+    }
+    window.history.replaceState(null, '', '/venue')
+    render(<CloseDeep />)
+    await settle()
+    expect(depth()).toBe(3)
+
+    fireEvent.click(screen.getByText('done'))
+    await settle()
+
+    expect(depth()).toBe(0)
+    expect(window.location.pathname).toBe('/venue')
+  })
+
+  it('leaves history alone with backClose off', async () => {
+    render(
+      <DrillDown open onOpenChange={() => {}} title="t" backClose={false} />,
+    )
+    await settle()
+    expect(depth()).toBe(0)
+  })
+
+  it('asks instead of closing when Back arrives with unsaved changes', async () => {
+    const onDirtyBack = vi.fn()
+    const onOpenChange = vi.fn()
+    render(
+      <DrillDown
+        open
+        onOpenChange={onOpenChange}
+        title="t"
+        isDirty={() => true}
+        onDirtyBack={onDirtyBack}
+      />,
+    )
+    await settle()
+
+    window.history.back()
+    await settle()
+
+    expect(onDirtyBack).toHaveBeenCalledOnce()
+    expect(onOpenChange).not.toHaveBeenCalled()
+    expect(depth()).toBe(1)
+  })
+
+  it('slides the footer away before going back', async () => {
+    const onBackSpy = vi.fn()
+    render(<Levels initialLevel={1} footer="Save" onBackSpy={onBackSpy} />)
+    await settle()
+    const footer = screen.getByText('Save')
+    expect(footer.hasAttribute('data-open')).toBe(true)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    expect(footer.hasAttribute('data-open')).toBe(false)
+    expect(onBackSpy).not.toHaveBeenCalled()
+
+    await act(() => new Promise((r) => setTimeout(r, 350)))
+    expect(onBackSpy).toHaveBeenCalledOnce()
+  })
+
+  it('closes on Escape from inside the panel', () => {
+    const onOpenChange = vi.fn()
+    render(
+      <DrillDown open onOpenChange={onOpenChange} title="t">
+        <input aria-label="name" />
+      </DrillDown>,
+    )
+    fireEvent.keyDown(screen.getByLabelText('name'), { key: 'Escape' })
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+
+  it('ignores an Escape meant for something open outside it', () => {
+    const onOpenChange = vi.fn()
+    render(
+      <>
+        <DrillDown open modal={false} onOpenChange={onOpenChange} title="t" />
+        <div role="menu">
+          <button type="button">elsewhere</button>
+        </div>
+      </>,
+    )
+    fireEvent.keyDown(screen.getByText('elsewhere'), { key: 'Escape' })
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
+})

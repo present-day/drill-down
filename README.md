@@ -1,0 +1,87 @@
+# @present-day/drill-down
+
+Drill-down side panels for React. Each step deeper adds a history entry, so Back, Android's back button and Safari's edge swipe go up one level at a time, and close the panel last. Built on Radix or Base UI.
+
+[Storybook](https://present-day.github.io/drill-down/)
+
+```sh
+bun add @present-day/drill-down @radix-ui/react-dialog
+# or, with Base UI
+bun add @present-day/drill-down @base-ui/react
+```
+
+## Usage
+
+```tsx
+import { DrillDown } from '@present-day/drill-down'
+// With Base UI: import { DrillDown } from '@present-day/drill-down/base-ui'
+
+function Settings({ open, onOpenChange }) {
+  const [level, setLevel] = useState(0)
+  return (
+    <DrillDown
+      open={open}
+      onOpenChange={onOpenChange}
+      title={level === 0 ? 'Settings' : 'Tables'}
+      level={level}
+      onBack={level > 0 ? () => setLevel(level - 1) : undefined}
+    >
+      {level === 0 ? <SettingsList onTables={() => setLevel(1)} /> : <Tables />}
+    </DrillDown>
+  )
+}
+```
+
+Both entries take the same props and render the same markup. The stylesheet loads with either one; import `@present-day/drill-down/styles.css` yourself if your bundler drops CSS imports from packages.
+
+The panel adds one history entry when it opens, and one more for each level above 0. Back steps off the top entry: above level 0 it calls `onBack`, at level 0 it closes the panel. Going back with the header button, or closing the panel any other way, removes the entries itself, so the next Back is not swallowed. History is handled by [@present-day/back-stack](https://github.com/present-day/back-stack).
+
+| Prop | Type | |
+|---|---|---|
+| `open` | `boolean` | |
+| `onOpenChange` | `(open: boolean) => void` | |
+| `title` | `ReactNode` | Labels the dialog |
+| `description` | `ReactNode` | Read by screen readers only |
+| `level` | `number` | Steps drilled in, from 0. Each level above 0 gets a history entry. Default `0` |
+| `onBack` | `() => void` | Shows a back button in the header; Back calls it above level 0 |
+| `footer` | `ReactNode` | Sticks to the bottom and slides away before `onBack` runs |
+| `side` | `'left' \| 'right'` | Default `'right'` |
+| `modal` | `boolean` | Traps focus and locks page scroll. Default `true` |
+| `overlay` | `boolean` | Dims the page behind the panel. Default `false` |
+| `backClose` | `boolean` | `false` leaves history alone, for panels whose open state is already in the URL. Default `true` |
+| `isDirty` | `() => boolean` | When true, a Back that would close the panel calls `onDirtyBack` instead |
+| `onDirtyBack` | `() => void` | Show your discard prompt here |
+| `headerPrefix`, `headerSuffix` | `ReactNode` | Replace the back and close buttons |
+| `labels` | `{ back?, close? }` | Accessible names of the header buttons. Default "Back" and "Close" |
+| `keyboardAware` | `boolean` | Lifts the footer above the on-screen keyboard |
+| `container` | `HTMLElement \| null` | Element the panel renders into. Default `document.body` |
+
+`DrillDownTitle` gives a title a second line: `<DrillDownTitle meta="Pinewood">Table 4</DrillDownTitle>`.
+
+Without `onBack` or `headerSuffix`, the header shows a close button, so the panel can always be dismissed on a touch screen.
+
+Escape closes the panel only when it comes from inside the panel, or when nothing has focus. An Escape pressed in a drawer or menu open on top of the panel doesn't close the panel.
+
+### Theming
+
+The panel reads these custom properties: `--drill-down-width` (`28rem`), `--drill-down-bg` (`Canvas`), `--drill-down-fg` (`CanvasText`), `--drill-down-header-bg`, `--drill-down-shadow`, `--drill-down-backdrop`, `--drill-down-focus`, `--drill-down-duration` (`300ms`) and `--drill-down-z` (`50`). Pass `className` for anything else; the parts have `dd-*` classes and `data-drill-down-header`, `-body` and `-footer` attributes.
+
+## Development
+
+```bash
+bun run test
+bun run storybook
+bun run build
+```
+
+## Publishing (maintainers)
+
+Bump `version`, then push a `vX.Y.Z` tag; `publish-npm.yml` runs the checks and publishes with npm trusted publishing (OIDC, no token).
+
+## Made by Present Day
+
+[Present Day](https://present.day) is a small New York studio that designs and builds apps that ship. See what else we've made, or hire us to build yours, at [present.day](https://present.day).
+
+## License
+
+[MIT](./LICENSE) © [Present Day](https://present.day)
