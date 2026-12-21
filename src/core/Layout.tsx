@@ -28,6 +28,7 @@ export type LayoutProps = Pick<
   | 'children'
   | 'keyboardAware'
   | 'labels'
+  | 'icons'
 > & {
   /** The primitive's title and description, so it can label the dialog. */
   Title: TextPart
@@ -47,6 +48,7 @@ export function Layout({
   children,
   keyboardAware = false,
   labels,
+  icons,
   Title,
   Description,
 }: LayoutProps) {
@@ -86,7 +88,7 @@ export function Layout({
         aria-label={labels?.back ?? 'Back'}
         onClick={goBack}
       >
-        <ChevronIcon />
+        {icons?.back ?? <ChevronIcon />}
       </button>
     ) : null)
 
@@ -101,7 +103,7 @@ export function Layout({
         aria-label={labels?.close ?? 'Close'}
         onClick={() => onOpenChange(false)}
       >
-        <CloseIcon />
+        {icons?.close ?? <CloseIcon />}
       </button>
     ))
 

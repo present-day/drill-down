@@ -32,6 +32,7 @@ export const DrillDown = forwardRef<HTMLDivElement, DrillDownProps>(
       overlay = false,
       scrollLock = true,
       keepOpenOnInteractOutside,
+      keepOpenOnEscape,
       level = 0,
       backClose = true,
       isDirty,
@@ -63,7 +64,8 @@ export const DrillDown = forwardRef<HTMLDivElement, DrillDownProps>(
             if (
               !next &&
               details.reason === 'escape-key' &&
-              !isOwnEscape(details.event, panelRef.current)
+              (!isOwnEscape(details.event, panelRef.current) ||
+                keepOpenOnEscape?.(details.event as KeyboardEvent))
             ) {
               details.cancel()
               return

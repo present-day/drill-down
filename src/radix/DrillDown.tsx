@@ -18,6 +18,7 @@ export const DrillDown = forwardRef<HTMLDivElement, DrillDownProps>(
       overlay = false,
       scrollLock = true,
       keepOpenOnInteractOutside,
+      keepOpenOnEscape,
       level = 0,
       backClose = true,
       isDirty,
@@ -59,7 +60,10 @@ export const DrillDown = forwardRef<HTMLDivElement, DrillDownProps>(
                   event.preventDefault()
               }}
               onEscapeKeyDown={(event) => {
-                if (!isOwnEscape(event, panelRef.current))
+                if (
+                  !isOwnEscape(event, panelRef.current) ||
+                  keepOpenOnEscape?.(event)
+                )
                   event.preventDefault()
               }}
             >

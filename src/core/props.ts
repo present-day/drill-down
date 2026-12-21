@@ -14,6 +14,13 @@ export type DrillDownLabels = {
   close?: string
 }
 
+export type DrillDownIcons = {
+  /** Drawn inside the header's back button in place of the chevron. */
+  back?: ReactNode
+  /** Drawn inside the header's close button in place of the cross. */
+  close?: ReactNode
+}
+
 export type DrillDownProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -62,6 +69,11 @@ export type DrillDownProps = {
    * toast.
    */
   keepOpenOnInteractOutside?: (target: Element) => boolean
+  /**
+   * Asked when an Escape inside the panel would close it. Return true to keep
+   * it open, as while something of the app's own is open over the panel.
+   */
+  keepOpenOnEscape?: (event: KeyboardEvent) => boolean
   /** Lifts the footer above the on-screen keyboard. Defaults to false. */
   keyboardAware?: boolean
   /**
@@ -75,6 +87,7 @@ export type DrillDownProps = {
   /** Called instead of closing when Back arrives while `isDirty` is true. */
   onDirtyBack?: () => void
   labels?: DrillDownLabels
+  icons?: DrillDownIcons
   /** Element the panel renders into. Defaults to `document.body`. */
   container?: HTMLElement | null
 }
