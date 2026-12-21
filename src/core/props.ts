@@ -49,6 +49,19 @@ export type DrillDownProps = {
   modal?: boolean
   /** Dims the page behind the panel. Defaults to false. */
   overlay?: boolean
+  /**
+   * Defaults to true: a modal panel locks page scroll. Pass false when the app
+   * locks scroll itself; focus still stays in the panel. Under Radix a visible
+   * `overlay` locks scroll anyway. Under Base UI the page behind also takes
+   * presses again (its `modal="trap-focus"`).
+   */
+  scrollLock?: boolean
+  /**
+   * Asked with the element outside the panel that was pressed or took focus,
+   * when that would close the panel. Return true to keep it open, as for a
+   * toast.
+   */
+  keepOpenOnInteractOutside?: (target: Element) => boolean
   /** Lifts the footer above the on-screen keyboard. Defaults to false. */
   keyboardAware?: boolean
   /**

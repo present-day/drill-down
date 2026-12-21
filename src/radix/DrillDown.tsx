@@ -16,6 +16,8 @@ export const DrillDown = forwardRef<HTMLDivElement, DrillDownProps>(
       side = 'right',
       modal = true,
       overlay = false,
+      scrollLock = true,
+      keepOpenOnInteractOutside,
       level = 0,
       backClose = true,
       isDirty,
@@ -35,8 +37,8 @@ export const DrillDown = forwardRef<HTMLDivElement, DrillDownProps>(
         <Dialog.Root open={open} onOpenChange={onOpenChange} modal={modal}>
           <Dialog.Portal container={container}>
             {/* Radix locks page scroll from the overlay, so a modal panel
-                always has one, invisible unless `overlay` is set. */}
-            {modal && (
+                that locks scroll has one, invisible unless `overlay` is set. */}
+            {modal && (scrollLock || overlay) && (
               <Dialog.Overlay
                 className="dd-overlay"
                 data-visible={overlay ? '' : undefined}
@@ -48,6 +50,14 @@ export const DrillDown = forwardRef<HTMLDivElement, DrillDownProps>(
               style={style}
               data-primitive="radix"
               data-side={side}
+              onInteractOutside={(event) => {
+                const target = event.detail.originalEvent.target
+                if (
+                  target instanceof Element &&
+                  keepOpenOnInteractOutside?.(target)
+                )
+                  event.preventDefault()
+              }}
               onEscapeKeyDown={(event) => {
                 if (!isOwnEscape(event, panelRef.current))
                   event.preventDefault()

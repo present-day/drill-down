@@ -23,3 +23,9 @@ export const FromTheLeft: Story = {
   name: 'From the left, over a dimmed page',
   args: { side: 'left', overlay: true },
 }
+
+/** For apps that lock page scroll themselves. Focus still stays in the panel. */
+export const LeavesScrollToTheApp: Story = {
+  name: 'Leaves page scroll to the app',
+  args: { scrollLock: false },
+}

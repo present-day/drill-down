@@ -108,9 +108,11 @@ const TITLES = ['Settings', 'Tables'] as const
 export function VenueSettings({
   side,
   overlay,
+  scrollLock,
 }: {
   side?: 'left' | 'right'
   overlay?: boolean
+  scrollLock?: boolean
 }) {
   const [screen, setScreen] = useState<HTMLDivElement | null>(null)
   const [open, setOpen] = useState(false)
@@ -146,6 +148,7 @@ export function VenueSettings({
         container={screen}
         side={side}
         overlay={overlay}
+        scrollLock={scrollLock}
         level={level}
         onBack={level > 0 ? () => setLevel((l) => l - 1) : undefined}
         title={
