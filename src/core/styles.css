@@ -208,6 +208,15 @@
   }
 }
 
+/* After a back the browser has already animated. */
+.dd-panel[data-instant],
+.dd-overlay[data-instant] {
+  /* biome-ignore lint/complexity/noImportantStyles: an app's own exit styles must not bring the animation back */
+  animation: none !important;
+  /* biome-ignore lint/complexity/noImportantStyles: as above, for Base UI's exit transition */
+  transition: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dd-panel,
   .dd-overlay,
