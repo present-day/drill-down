@@ -24,10 +24,11 @@ const pageScrollLocked = () =>
 const pageCover = () =>
   document.querySelector('.dd-overlay, [role="presentation"]') as Element
 // jsdom has no PointerEvent, so `button` has to be given for the press to count.
-const pressOutside = (target: Element) => {
+const pressOutside = (target: Element, focus?: () => void) => {
   const press = { button: 0, pointerType: 'mouse' }
   fireEvent.pointerDown(target, press)
   fireEvent.mouseDown(target, press)
+  if (focus) act(focus)
   fireEvent.pointerUp(target, press)
   fireEvent.mouseUp(target, press)
   fireEvent.click(target, press)
@@ -331,7 +332,9 @@ describe.each(adapters)('%s DrillDown', (_name, DrillDown) => {
     expect(pageScrollLocked()).toBe(true)
   })
 
-  it('leaves page scroll alone with scrollLock off, and still keeps focus in the panel', async () => {
+  // jsdom can't follow Base UI's focus trap even with modal on, so whether
+  // Tab stays in the panel is checked in a browser instead.
+  it('leaves page scroll alone with scrollLock off, and moves focus into the panel', async () => {
     render(
       <DrillDown open scrollLock={false} onOpenChange={() => {}} title="t">
         <input aria-label="name" />
@@ -353,14 +356,14 @@ describe.each(adapters)('%s DrillDown', (_name, DrillDown) => {
     expect(onOpenChange).toHaveBeenCalledWith(false)
   })
 
-  it('stays open when keepOpenOnOutsidePress says so, and hands it the press', async () => {
+  it('stays open when keepOpenOnInteractOutside says so, and hands it what was pressed', async () => {
     const onOpenChange = vi.fn()
-    const keepOpen = vi.fn((_event: Event) => true)
+    const keepOpen = vi.fn((_target: Element) => true)
     render(
       <DrillDown
         open
         onOpenChange={onOpenChange}
-        keepOpenOnOutsidePress={keepOpen}
+        keepOpenOnInteractOutside={keepOpen}
         title="t"
       />,
     )
@@ -369,7 +372,53 @@ describe.each(adapters)('%s DrillDown', (_name, DrillDown) => {
     pressOutside(cover)
     await settle()
     expect(keepOpen).toHaveBeenCalled()
-    expect(keepOpen.mock.calls[0]?.[0]?.target).toBe(cover)
+    expect(keepOpen).toHaveBeenCalledWith(cover)
     expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
+  it('stays open when focus follows a press it was told to ignore', async () => {
+    const onOpenChange = vi.fn()
+    const keepOpen = (target: Element) =>
+      target.closest('[data-toast]') !== null
+    render(
+      <>
+        <button type="button" data-toast="">
+          toast
+        </button>
+        <DrillDown
+          open
+          modal={false}
+          onOpenChange={onOpenChange}
+          keepOpenOnInteractOutside={keepOpen}
+          title="t"
+        />
+      </>,
+    )
+    await settle()
+    const toast = screen.getByText('toast')
+    pressOutside(toast, () => toast.focus())
+    await settle()
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
+  it('still closes when focus moves outside a non-modal panel', async () => {
+    const onOpenChange = vi.fn()
+    render(
+      <>
+        <button type="button">elsewhere</button>
+        <DrillDown
+          open
+          modal={false}
+          onOpenChange={onOpenChange}
+          keepOpenOnInteractOutside={() => false}
+          title="t"
+        />
+      </>,
+    )
+    await settle()
+    const elsewhere = screen.getByText('elsewhere')
+    pressOutside(elsewhere, () => elsewhere.focus())
+    await settle()
+    expect(onOpenChange).toHaveBeenCalledWith(false)
   })
 })

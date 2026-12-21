@@ -17,7 +17,7 @@ export const DrillDown = forwardRef<HTMLDivElement, DrillDownProps>(
       modal = true,
       overlay = false,
       scrollLock = true,
-      keepOpenOnOutsidePress,
+      keepOpenOnInteractOutside,
       level = 0,
       backClose = true,
       isDirty,
@@ -50,8 +50,12 @@ export const DrillDown = forwardRef<HTMLDivElement, DrillDownProps>(
               style={style}
               data-primitive="radix"
               data-side={side}
-              onPointerDownOutside={(event) => {
-                if (keepOpenOnOutsidePress?.(event.detail.originalEvent))
+              onInteractOutside={(event) => {
+                const target = event.detail.originalEvent.target
+                if (
+                  target instanceof Element &&
+                  keepOpenOnInteractOutside?.(target)
+                )
                   event.preventDefault()
               }}
               onEscapeKeyDown={(event) => {

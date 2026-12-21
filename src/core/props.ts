@@ -57,10 +57,11 @@ export type DrillDownProps = {
    */
   scrollLock?: boolean
   /**
-   * Asked with the press when a press outside the panel would close it. Return
-   * true to keep the panel open, as for a tap on a toast.
+   * Asked with the element outside the panel that was pressed or took focus,
+   * when that would close the panel. Return true to keep it open, as for a
+   * toast.
    */
-  keepOpenOnOutsidePress?: (event: Event) => boolean
+  keepOpenOnInteractOutside?: (target: Element) => boolean
   /** Lifts the footer above the on-screen keyboard. Defaults to false. */
   keyboardAware?: boolean
   /**

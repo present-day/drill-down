@@ -8,6 +8,20 @@ import { mergeRefs } from '../core/mergeRefs'
 import { panelClassName } from '../core/panelClassName'
 import type { DrillDownProps } from '../core/props'
 
+/** A focus-out event's target is what lost focus; where focus went is its relatedTarget. */
+function keepsOpen(
+  details: { reason: string; event: Event },
+  keepOpen: (target: Element) => boolean,
+) {
+  const target =
+    details.reason === 'outside-press'
+      ? details.event.target
+      : details.reason === 'focus-out'
+        ? (details.event as FocusEvent).relatedTarget
+        : null
+  return target instanceof Element && keepOpen(target)
+}
+
 export const DrillDown = forwardRef<HTMLDivElement, DrillDownProps>(
   function DrillDown(
     {
@@ -17,7 +31,7 @@ export const DrillDown = forwardRef<HTMLDivElement, DrillDownProps>(
       modal = true,
       overlay = false,
       scrollLock = true,
-      keepOpenOnOutsidePress,
+      keepOpenOnInteractOutside,
       level = 0,
       backClose = true,
       isDirty,
@@ -40,8 +54,8 @@ export const DrillDown = forwardRef<HTMLDivElement, DrillDownProps>(
           onOpenChange={(next, details) => {
             if (
               !next &&
-              details.reason === 'outside-press' &&
-              keepOpenOnOutsidePress?.(details.event)
+              keepOpenOnInteractOutside &&
+              keepsOpen(details, keepOpenOnInteractOutside)
             ) {
               details.cancel()
               return
