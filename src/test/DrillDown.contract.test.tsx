@@ -154,6 +154,33 @@ describe.each(adapters)('%s DrillDown', (_name, DrillDown) => {
     expect(screen.getByRole('button', { name: 'Fermer' })).toBeTruthy()
   })
 
+  it('draws the icons it is given inside its own buttons', () => {
+    const { rerender } = render(
+      <DrillDown
+        open
+        onOpenChange={() => {}}
+        title="t"
+        icons={{ close: <i data-testid="close-icon" /> }}
+      />,
+    )
+    const close = screen.getByRole('button', { name: 'Close' })
+    expect(close.contains(screen.getByTestId('close-icon'))).toBe(true)
+    expect(close.querySelector('svg')).toBeNull()
+
+    rerender(
+      <DrillDown
+        open
+        onOpenChange={() => {}}
+        onBack={() => {}}
+        title="t"
+        icons={{ back: <i data-testid="back-icon" /> }}
+      />,
+    )
+    const back = screen.getByRole('button', { name: 'Back' })
+    expect(back.contains(screen.getByTestId('back-icon'))).toBe(true)
+    expect(back.querySelector('svg')).toBeNull()
+  })
+
   it('lets the header ends be replaced', () => {
     render(
       <DrillDown
@@ -310,6 +337,22 @@ describe.each(adapters)('%s DrillDown', (_name, DrillDown) => {
     )
     fireEvent.keyDown(screen.getByLabelText('name'), { key: 'Escape' })
     expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+
+  it('stays open on Escape when keepOpenOnEscape says so', () => {
+    const onOpenChange = vi.fn()
+    render(
+      <DrillDown
+        open
+        onOpenChange={onOpenChange}
+        keepOpenOnEscape={() => true}
+        title="t"
+      >
+        <input aria-label="name" />
+      </DrillDown>,
+    )
+    fireEvent.keyDown(screen.getByLabelText('name'), { key: 'Escape' })
+    expect(onOpenChange).not.toHaveBeenCalled()
   })
 
   it('ignores an Escape meant for something open outside it', () => {

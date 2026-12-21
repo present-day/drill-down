@@ -55,6 +55,8 @@ The panel adds one history entry when it opens, and one more for each level abov
 | `onDirtyBack` | `() => void` | Show your discard prompt here |
 | `headerPrefix`, `headerSuffix` | `ReactNode` | Replace the back and close buttons |
 | `labels` | `{ back?, close? }` | Accessible names of the header buttons. Default "Back" and "Close" |
+| `icons` | `{ back?, close? }` | Drawn inside the header buttons in place of the chevron and cross |
+| `keepOpenOnEscape` | `(event: KeyboardEvent) => boolean` | Return `true` to keep the panel open on an Escape inside it, as while something of your own is open over it |
 | `keyboardAware` | `boolean` | Lifts the footer above the on-screen keyboard |
 | `container` | `HTMLElement \| null` | Element the panel renders into. Default `document.body` |
 
