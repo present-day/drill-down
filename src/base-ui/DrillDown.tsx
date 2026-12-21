@@ -16,6 +16,8 @@ export const DrillDown = forwardRef<HTMLDivElement, DrillDownProps>(
       side = 'right',
       modal = true,
       overlay = false,
+      scrollLock = true,
+      keepOpenOnOutsidePress,
       level = 0,
       backClose = true,
       isDirty,
@@ -34,8 +36,16 @@ export const DrillDown = forwardRef<HTMLDivElement, DrillDownProps>(
       <>
         <Dialog.Root
           open={open}
-          modal={modal}
+          modal={modal && !scrollLock ? 'trap-focus' : modal}
           onOpenChange={(next, details) => {
+            if (
+              !next &&
+              details.reason === 'outside-press' &&
+              keepOpenOnOutsidePress?.(details.event)
+            ) {
+              details.cancel()
+              return
+            }
             if (
               !next &&
               details.reason === 'escape-key' &&

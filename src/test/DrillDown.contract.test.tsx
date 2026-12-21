@@ -16,6 +16,22 @@ const adapters = [
 ])[]
 
 const settle = () => act(() => new Promise((r) => setTimeout(r, 30)))
+/** Radix marks the body; Base UI hides its overflow. */
+const pageScrollLocked = () =>
+  document.body.hasAttribute('data-scroll-locked') ||
+  document.body.style.overflowY === 'hidden'
+/** What covers the page behind a modal panel: Radix's overlay, Base UI's backdrop. */
+const pageCover = () =>
+  document.querySelector('.dd-overlay, [role="presentation"]') as Element
+// jsdom has no PointerEvent, so `button` has to be given for the press to count.
+const pressOutside = (target: Element) => {
+  const press = { button: 0, pointerType: 'mouse' }
+  fireEvent.pointerDown(target, press)
+  fireEvent.mouseDown(target, press)
+  fireEvent.pointerUp(target, press)
+  fireEvent.mouseUp(target, press)
+  fireEvent.click(target, press)
+}
 const depth = () =>
   (window.history.state?.__sheetBackCloseDepth as number | undefined) ?? 0
 
@@ -306,6 +322,54 @@ describe.each(adapters)('%s DrillDown', (_name, DrillDown) => {
       </>,
     )
     fireEvent.keyDown(screen.getByText('elsewhere'), { key: 'Escape' })
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
+  it('locks page scroll while a modal panel is open', async () => {
+    render(<DrillDown open onOpenChange={() => {}} title="t" />)
+    await settle()
+    expect(pageScrollLocked()).toBe(true)
+  })
+
+  it('leaves page scroll alone with scrollLock off, and still keeps focus in the panel', async () => {
+    render(
+      <DrillDown open scrollLock={false} onOpenChange={() => {}} title="t">
+        <input aria-label="name" />
+      </DrillDown>,
+    )
+    await settle()
+    expect(pageScrollLocked()).toBe(false)
+    expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(
+      true,
+    )
+  })
+
+  it('closes on a press on the page behind it', async () => {
+    const onOpenChange = vi.fn()
+    render(<DrillDown open onOpenChange={onOpenChange} title="t" />)
+    await settle()
+    pressOutside(pageCover())
+    await settle()
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+
+  it('stays open when keepOpenOnOutsidePress says so, and hands it the press', async () => {
+    const onOpenChange = vi.fn()
+    const keepOpen = vi.fn((_event: Event) => true)
+    render(
+      <DrillDown
+        open
+        onOpenChange={onOpenChange}
+        keepOpenOnOutsidePress={keepOpen}
+        title="t"
+      />,
+    )
+    await settle()
+    const cover = pageCover()
+    pressOutside(cover)
+    await settle()
+    expect(keepOpen).toHaveBeenCalled()
+    expect(keepOpen.mock.calls[0]?.[0]?.target).toBe(cover)
     expect(onOpenChange).not.toHaveBeenCalled()
   })
 })

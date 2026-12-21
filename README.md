@@ -48,6 +48,8 @@ The panel adds one history entry when it opens, and one more for each level abov
 | `side` | `'left' \| 'right'` | Default `'right'` |
 | `modal` | `boolean` | Traps focus and locks page scroll. Default `true` |
 | `overlay` | `boolean` | Dims the page behind the panel. Default `false` |
+| `scrollLock` | `boolean` | `false` leaves page scroll to your app; focus still stays in the panel. Under Radix a visible `overlay` locks scroll anyway, and under Base UI the page also takes presses again. Default `true` |
+| `keepOpenOnOutsidePress` | `(event: Event) => boolean` | Return `true` to keep the panel open on a press outside it, such as a tap on a toast |
 | `backClose` | `boolean` | `false` leaves history alone, for panels whose open state is already in the URL. Default `true` |
 | `isDirty` | `() => boolean` | When true, a Back that would close the panel calls `onDirtyBack` instead |
 | `onDirtyBack` | `() => void` | Show your discard prompt here |
