@@ -2,6 +2,7 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { forwardRef, useRef } from 'react'
 
 import { BackEntries } from '../core/BackEntries'
+import { useSkipsExit } from '../core/browserBack'
 import { isOwnEscape } from '../core/escape'
 import { Layout } from '../core/Layout'
 import { mergeRefs } from '../core/mergeRefs'
@@ -32,6 +33,7 @@ export const DrillDown = forwardRef<HTMLDivElement, DrillDownProps>(
     ref,
   ) {
     const panelRef = useRef<HTMLDivElement>(null)
+    const instant = useSkipsExit(open) ? '' : undefined
 
     return (
       <>
@@ -43,6 +45,7 @@ export const DrillDown = forwardRef<HTMLDivElement, DrillDownProps>(
               <Dialog.Overlay
                 className="dd-overlay"
                 data-visible={overlay ? '' : undefined}
+                data-instant={instant}
               />
             )}
             <Dialog.Content
@@ -51,6 +54,7 @@ export const DrillDown = forwardRef<HTMLDivElement, DrillDownProps>(
               style={style}
               data-primitive="radix"
               data-side={side}
+              data-instant={instant}
               onInteractOutside={(event) => {
                 const target = event.detail.originalEvent.target
                 if (

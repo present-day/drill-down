@@ -2,6 +2,7 @@ import { Dialog } from '@base-ui/react/dialog'
 import { forwardRef, useRef } from 'react'
 
 import { BackEntries } from '../core/BackEntries'
+import { useSkipsExit } from '../core/browserBack'
 import { isOwnEscape } from '../core/escape'
 import { Layout } from '../core/Layout'
 import { mergeRefs } from '../core/mergeRefs'
@@ -46,6 +47,7 @@ export const DrillDown = forwardRef<HTMLDivElement, DrillDownProps>(
     ref,
   ) {
     const panelRef = useRef<HTMLDivElement>(null)
+    const instant = useSkipsExit(open) ? '' : undefined
 
     return (
       <>
@@ -75,7 +77,11 @@ export const DrillDown = forwardRef<HTMLDivElement, DrillDownProps>(
         >
           <Dialog.Portal container={container}>
             {overlay && (
-              <Dialog.Backdrop className="dd-overlay" data-visible="" />
+              <Dialog.Backdrop
+                className="dd-overlay"
+                data-visible=""
+                data-instant={instant}
+              />
             )}
             <Dialog.Popup
               ref={mergeRefs(ref, panelRef)}
@@ -83,6 +89,7 @@ export const DrillDown = forwardRef<HTMLDivElement, DrillDownProps>(
               style={style}
               data-primitive="base-ui"
               data-side={side}
+              data-instant={instant}
             >
               <Layout
                 {...layout}

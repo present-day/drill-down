@@ -36,6 +36,8 @@ Both entries take the same props and render the same markup. The stylesheet load
 
 The panel adds one history entry when it opens, and one more for each level above 0. Back steps off the top entry: above level 0 it calls `onBack`, at level 0 it closes the panel. Going back with the header button, or closing the panel any other way, removes the entries itself, so the next Back is not swallowed. History is handled by [@present-day/back-stack](https://github.com/present-day/back-stack).
 
+When the browser has already slid the page away for a back swipe (Chromium reports this as `hasUAVisualTransition`), a panel that closes in reply leaves without its own exit animation, so it isn't shown leaving twice. This holds whether the panel or your own history code closes it.
+
 | Prop | Type | |
 |---|---|---|
 | `open` | `boolean` | |
