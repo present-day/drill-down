@@ -1,6 +1,6 @@
 {
   "name": "@present-day/drill-down",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Drill-down side panels for React, with Back built in. Each step deeper gets its own history entry, so Back, Android's back and Safari's edge swipe go up one level before they close the panel. Built on Radix or Base UI.",
   "type": "module",
   "exports": {
