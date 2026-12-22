@@ -1,7 +1,8 @@
 import { useBackClose } from '@present-day/back-stack'
 import { act, cleanup, render } from '@testing-library/react'
+import { memo, useInsertionEffect } from 'react'
 import { renderToString } from 'react-dom/server'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
   decodeStack,
@@ -34,6 +35,9 @@ function Stack({ search }: { search?: string }) {
   stack = useUrlStack('sheets', { search })
   return <p>{shown()}</p>
 }
+
+/** Renders only when the hook itself asks to. */
+const Memoed = memo(() => <Stack />)
 
 let visit = 0
 /** A page with nothing open, and one before it that Back can reach. */
@@ -232,6 +236,50 @@ describe('useUrlStack', () => {
     act(() => stack.push(table))
     await settle()
     expect(shown()).toBe('table:a')
+  })
+
+  it('follows a router that writes the URL in an insertion effect', async () => {
+    const navigation = new EventTarget()
+    Object.assign(window, { navigation })
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const page = start()
+    function Router({ url }: { url: string }) {
+      useInsertionEffect(() => {
+        window.history.replaceState(null, '', url)
+        navigation.dispatchEvent(new Event('currententrychange'))
+      }, [url])
+      return null
+    }
+    const view = (url: string) => (
+      <>
+        <Router url={url} />
+        <Memoed />
+      </>
+    )
+    const { rerender } = render(view(page))
+    rerender(view(`${page}?sheets=table:a`))
+    await settle()
+    Reflect.deleteProperty(window, 'navigation')
+
+    expect(shown()).toBe('table:a')
+    expect(errors).not.toHaveBeenCalled()
+    errors.mockRestore()
+  })
+
+  it('follows a back whose popstate another listener kept to itself', async () => {
+    const navigation = new EventTarget()
+    Object.assign(window, { navigation })
+    start('?sheets=table:a')
+    render(<Stack />)
+    expect(shown()).toBe('table:a')
+
+    window.history.replaceState(null, '', window.location.pathname)
+    const change = new Event('currententrychange')
+    Object.assign(change, { navigationType: 'traverse' })
+    navigation.dispatchEvent(change)
+    await settle()
+    Reflect.deleteProperty(window, 'navigation')
+    expect(shown()).toBe('')
   })
 
   it('follows the address bar when the router is stuck on an older query', async () => {

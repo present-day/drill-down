@@ -1,5 +1,9 @@
 import { backStackDepth, DEPTH_KEY } from '@present-day/back-stack'
 
+// First, so its popstate listener has noted the browser's own back animation
+// by the time the one here closes a level.
+import './browserBack'
+
 export type UrlStackLevel = {
   /** What the level shows, such as `table`. */
   type: string
@@ -82,10 +86,14 @@ export function subscribe(listener: () => void) {
   listeners.add(listener)
   // Tells us when a router changes the URL, where the browser has it.
   const navigation = (window as { navigation?: EventTarget }).navigation
-  navigation?.addEventListener('currententrychange', listener)
+  // Late, for two reasons. A back gets here before popstate, which is what says
+  // whether the browser has already animated the page away. And Next.js writes
+  // history in an insertion effect, where React drops updates.
+  const onEntryChange = () => setTimeout(listener, 0)
+  navigation?.addEventListener('currententrychange', onEntryChange)
   return () => {
     listeners.delete(listener)
-    navigation?.removeEventListener('currententrychange', listener)
+    navigation?.removeEventListener('currententrychange', onEntryChange)
   }
 }
 
