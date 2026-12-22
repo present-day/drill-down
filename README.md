@@ -34,7 +34,7 @@ function Settings({ open, onOpenChange }) {
 
 Both entries take the same props and render the same markup. The stylesheet loads with either one; import `@present-day/drill-down/styles.css` yourself if your bundler drops CSS imports from packages.
 
-The panel adds one history entry when it opens, and one more for each level above 0. Back steps off the top entry: above level 0 it calls `onBack`, at level 0 it closes the panel. Going back with the header button, or closing the panel any other way, removes the entries itself, so the next Back is not swallowed. History is handled by [@present-day/back-stack](https://github.com/present-day/back-stack).
+The panel adds one history entry when it opens, and one more for each level above 0. Back steps off the top entry: above level 0 it calls `onBack`, at level 0 it closes the panel. Going back with the header button, or closing the panel any other way, removes the entries itself, so the next Back is not swallowed. History is handled by [@present-day/back-stack](https://github.com/present-day/back-stack). If your app uses it too, keep it on a version this package accepts, so only one copy is installed: two copies don't know about each other's entries, and one Back can close two overlays.
 
 ### Levels in the URL
 
@@ -77,7 +77,7 @@ function Tables({ tables }) {
 | `close(index?)` | Closes that level and everything above it, or the top level. It steps back to the entry the level was opened from, so the next Back doesn't reopen it |
 | `replace(levels)` | Rewrites the current entry, as when ids changed |
 
-In Next.js, pass the router's query, `useUrlStack('sheets', { search: useSearchParams().toString() })`, so the levels are there on the server. Once the page has hydrated they follow the address bar. `encodeStack` and `decodeStack` build and read the param's value, for links. A page can have several stacks under different params, as long as only one is open at a time.
+In Next.js, pass the router's query, `useUrlStack('sheets', { search: useSearchParams().toString() })`, so the levels are there on the server. Once the page has hydrated they follow the address bar. In browsers without the Navigation API, a change made outside this hook shows on the next render, which a router passing `search` triggers. `encodeStack` and `decodeStack` build and read the param's value, for links. A page can have several stacks under different params, as long as only one is open at a time.
 
 ### Back swipes
 
