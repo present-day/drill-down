@@ -7,7 +7,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 
 import { DrillDown as BaseUIDrillDown } from '../base-ui'
 import type { DrillDownProps } from '../core/props'
-import { DrillDown as RadixDrillDown } from '../radix'
+import { DrillDown as RadixDrillDown, useUrlStack } from '../radix'
 
 const adapters = [
   ['radix', RadixDrillDown],
@@ -125,5 +125,29 @@ describe.each(adapters)('%s DrillDown exit', (_name, DrillDown) => {
     rerender(sheet(false))
     await settle()
     expect(panel()).not.toBeNull()
+  })
+
+  it('closes a level in the URL at once too, though Chromium reports the entry change first', async () => {
+    const navigation = new EventTarget()
+    Object.assign(window, { navigation })
+    window.history.replaceState(null, '', '/venue?sheets=table:a')
+    function Tables() {
+      const stack = useUrlStack('sheets')
+      return sheet(stack.levels.length > 0)
+    }
+    render(<Tables />)
+    await settle()
+
+    window.history.replaceState(null, '', '/venue')
+    // The browser lets React render between the two events.
+    const change = new Event('currententrychange')
+    Object.assign(change, { navigationType: 'traverse' })
+    navigation.dispatchEvent(change)
+    await Promise.resolve()
+    browserBack(true)
+    await settle()
+    Reflect.deleteProperty(window, 'navigation')
+
+    expect(panel()).toBeNull()
   })
 })

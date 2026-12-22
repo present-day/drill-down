@@ -1,3 +1,4 @@
+import * as Dialog from '@radix-ui/react-dialog'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { type ComponentType, useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -44,7 +45,7 @@ afterEach(async () => {
   window.history.replaceState(null, '', '/')
 })
 
-describe.each(adapters)('%s DrillDown', (_name, DrillDown) => {
+describe.each(adapters)('%s DrillDown', (name, DrillDown) => {
   function Levels({
     initialLevel = 0,
     footer,
@@ -82,6 +83,60 @@ describe.each(adapters)('%s DrillDown', (_name, DrillDown) => {
       </>
     )
   }
+
+  it('shows screen readers the top one of several panels that opened together', async () => {
+    const panels = (count: number) =>
+      ['Tables', 'Table 4', 'Edit'].map((title, index) => (
+        <DrillDown
+          key={title}
+          open={index < count}
+          onOpenChange={() => {}}
+          title={title}
+        />
+      ))
+    const readable = () =>
+      screen.getAllByRole('dialog').map((panel) => panel.textContent)
+    const view = render(panels(3))
+    await settle()
+    expect(readable()).toEqual(['Edit'])
+    view.rerender(panels(2))
+    await settle()
+    expect(readable()).toEqual(['Table 4'])
+    view.rerender(panels(1))
+    await settle()
+    expect(readable()).toEqual(['Tables'])
+  })
+
+  // Base UI's own cleanup shows whatever another library's modal has hidden.
+  it.runIf(name === 'radix')(
+    'leaves the top panel hidden by a modal over it when a lower one closes',
+    async () => {
+      const page = (lower: boolean, modal: boolean) => (
+        <>
+          <DrillDown open={lower} onOpenChange={() => {}} title="Tables" />
+          <DrillDown open onOpenChange={() => {}} title="Table 4" />
+          <Dialog.Root open={modal}>
+            <Dialog.Portal>
+              <Dialog.Content aria-describedby={undefined}>
+                <Dialog.Title>Discard?</Dialog.Title>
+              </Dialog.Content>
+            </Dialog.Portal>
+          </Dialog.Root>
+        </>
+      )
+      const readable = () =>
+        screen.getAllByRole('dialog').map((dialog) => dialog.textContent)
+      const view = render(page(true, false))
+      await settle()
+      view.rerender(page(true, true))
+      await settle()
+      expect(readable()).toEqual(['Discard?'])
+
+      view.rerender(page(false, true))
+      await settle()
+      expect(readable()).toEqual(['Discard?'])
+    },
+  )
 
   it('labels the dialog with its title and description', () => {
     render(

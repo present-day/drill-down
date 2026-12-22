@@ -34,7 +34,52 @@ function Settings({ open, onOpenChange }) {
 
 Both entries take the same props and render the same markup. The stylesheet loads with either one; import `@present-day/drill-down/styles.css` yourself if your bundler drops CSS imports from packages.
 
-The panel adds one history entry when it opens, and one more for each level above 0. Back steps off the top entry: above level 0 it calls `onBack`, at level 0 it closes the panel. Going back with the header button, or closing the panel any other way, removes the entries itself, so the next Back is not swallowed. History is handled by [@present-day/back-stack](https://github.com/present-day/back-stack).
+The panel adds one history entry when it opens, and one more for each level above 0. Back steps off the top entry: above level 0 it calls `onBack`, at level 0 it closes the panel. Going back with the header button, or closing the panel any other way, removes the entries itself, so the next Back is not swallowed. History is handled by [@present-day/back-stack](https://github.com/present-day/back-stack). If your app uses it too, keep it on a version this package accepts, so only one copy is installed: two copies don't know about each other's entries, and one Back can close two overlays.
+
+### Levels in the URL
+
+`useUrlStack` keeps a stack of levels in a query param, so a reload or a shared link opens the same levels again. Give each level its own panel, with `backClose={false}`: the URL is their history.
+
+```tsx
+import { DrillDown, useUrlStack } from '@present-day/drill-down'
+
+function Tables({ tables }) {
+  const stack = useUrlStack('sheets') // ?sheets=group:a,b|table:a
+  return (
+    <>
+      <button onClick={() => stack.push({ type: 'table', ids: ['a'] })}>Table A</button>
+      {stack.levels.map((level, index) => {
+        const table = tables[level.ids[0]]
+        if (!table) return null
+        return (
+          <DrillDown
+            key={index}
+            open
+            backClose={false}
+            onOpenChange={() => stack.close(index)}
+            onBack={() => stack.close(index)}
+            title={table.name}
+          >
+            …
+          </DrillDown>
+        )
+      })}
+    </>
+  )
+}
+```
+
+| | |
+|---|---|
+| `levels` | Open levels, bottom first: `{ type, ids }[]`. Look the ids up in your own data, and skip any that are gone |
+| `push(level)` | Opens one more level. Back closes it |
+| `open(levels)` | Opens these levels in place of the current ones, as one step for Back |
+| `close(index?)` | Closes that level and everything above it, or the top level. It steps back to the entry the level was opened from, so the next Back doesn't reopen it |
+| `replace(levels)` | Rewrites the current entry, as when ids changed |
+
+In Next.js, pass the router's query, `useUrlStack('sheets', { search: useSearchParams().toString() })`, so the levels are there on the server. Once the page has hydrated they follow the address bar. In browsers without the Navigation API, a change made outside this hook shows on the next render, which a router passing `search` triggers. `encodeStack` and `decodeStack` build and read the param's value, for links. A page can have several stacks under different params, as long as only one is open at a time.
+
+### Back swipes
 
 When the browser has already slid the page away for a back swipe (Chromium reports this as `hasUAVisualTransition`), a panel that closes in reply leaves without its own exit animation, so it isn't shown leaving twice. This holds whether the panel or your own history code closes it.
 
@@ -52,7 +97,7 @@ When the browser has already slid the page away for a back swipe (Chromium repor
 | `overlay` | `boolean` | Dims the page behind the panel. Default `false` |
 | `scrollLock` | `boolean` | `false` leaves page scroll to your app; focus still stays in the panel. Under Radix a visible `overlay` locks scroll anyway, and under Base UI the page also takes presses again. Default `true` |
 | `keepOpenOnInteractOutside` | `(target: Element) => boolean` | Asked with the element outside the panel that was pressed or took focus. Return `true` to keep the panel open, as for a toast |
-| `backClose` | `boolean` | `false` leaves history alone, for panels whose open state is already in the URL. Default `true` |
+| `backClose` | `boolean` | `false` leaves history alone, for panels whose open state is already in the URL, as with `useUrlStack`. Default `true` |
 | `isDirty` | `() => boolean` | When true, a Back that would close the panel calls `onDirtyBack` instead |
 | `onDirtyBack` | `() => void` | Show your discard prompt here |
 | `headerPrefix`, `headerSuffix` | `ReactNode` | Replace the back and close buttons |

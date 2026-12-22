@@ -9,6 +9,7 @@ import {
 import { ChevronIcon, CloseIcon } from './icons'
 import type { DrillDownProps } from './props'
 import { useKeyboardOffset } from './useKeyboardOffset'
+import { useTopPanelReadable } from './useTopPanelReadable'
 
 /** Matches the footer's slide in styles.css. */
 export const FOOTER_SLIDE_MS = 300
@@ -52,6 +53,7 @@ export function Layout({
   Title,
   Description,
 }: LayoutProps) {
+  const headerRef = useRef<HTMLDivElement>(null)
   const keyboardOffset = useKeyboardOffset(keyboardAware && open)
   const [footerLeaving, setFooterLeaving] = useState(false)
   const leaveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
@@ -62,6 +64,8 @@ export function Layout({
   useEffect(() => {
     if (!open) setFooterLeaving(false)
   }, [open])
+
+  useTopPanelReadable(headerRef, open)
 
   const footerOpen = open && footer != null && !footerLeaving
 
@@ -109,7 +113,7 @@ export function Layout({
 
   return (
     <>
-      <div className="dd-header" data-drill-down-header="">
+      <div ref={headerRef} className="dd-header" data-drill-down-header="">
         <div className="dd-header-start">{prefix}</div>
         <Title className="dd-title">{title}</Title>
         <div className="dd-header-end">{suffix}</div>

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { VenueSettings } from './demo'
+import { TablesInTheUrl } from './urlStack'
 
 const meta = {
   title: 'DrillDown',
@@ -28,4 +29,13 @@ export const FromTheLeft: Story = {
 export const LeavesScrollToTheApp: Story = {
   name: 'Leaves page scroll to the app',
   args: { scrollLock: false },
+}
+
+/**
+ * Each level is in the query string, so a reload or a copied link opens the
+ * same panels again. Closing one steps back to the entry it was opened from.
+ */
+export const LevelsInTheUrl: Story = {
+  name: 'Levels in the URL',
+  render: () => <TablesInTheUrl />,
 }
