@@ -83,6 +83,29 @@ describe.each(adapters)('%s DrillDown', (_name, DrillDown) => {
     )
   }
 
+  it('shows screen readers the top one of several panels that opened together', async () => {
+    const panels = (count: number) =>
+      ['Tables', 'Table 4', 'Edit'].map((title, index) => (
+        <DrillDown
+          key={title}
+          open={index < count}
+          onOpenChange={() => {}}
+          title={title}
+        />
+      ))
+    const readable = () =>
+      screen.getAllByRole('dialog').map((panel) => panel.textContent)
+    const view = render(panels(3))
+    await settle()
+    expect(readable()).toEqual(['Edit'])
+    view.rerender(panels(2))
+    await settle()
+    expect(readable()).toEqual(['Table 4'])
+    view.rerender(panels(1))
+    await settle()
+    expect(readable()).toEqual(['Tables'])
+  })
+
   it('labels the dialog with its title and description', () => {
     render(
       <DrillDown

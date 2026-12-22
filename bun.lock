@@ -5,7 +5,7 @@
     "": {
       "name": "@present-day/drill-down",
       "dependencies": {
-        "@present-day/back-stack": "^0.1.1",
+        "@present-day/back-stack": "^0.1.2",
       },
       "devDependencies": {
         "@base-ui/react": "1.9.0",
@@ -241,7 +241,7 @@
 
     "@oxc-resolver/binding-win32-x64-msvc": ["@oxc-resolver/binding-win32-x64-msvc@11.21.2", "", { "os": "win32", "cpu": "x64" }, "sha512-VPoCAhKvCQTlG7vxqaBXcmuvbh77BfnGXj8g0pbvVXpm1F/R8rDVwqIWcEbMzrI1JvJlm8v7T9uMVQb6UctMRg=="],
 
-    "@present-day/back-stack": ["@present-day/back-stack@0.1.1", "", { "peerDependencies": { "react": ">=18.0.0" } }, "sha512-IDMekZ9+QziT3DuIR9jJB5Oa5lKyKtZdTznwpXrnsC8O+NYx/rjt8+shyb4gfPkE8q27q3W1yGNrbT73hnzWVw=="],
+    "@present-day/back-stack": ["@present-day/back-stack@0.1.2", "", { "peerDependencies": { "react": ">=18.0.0" } }, "sha512-dcYBtWWErvh5c50HdFbP0cd7ffs1Ze4k48PSlOX0nAB9/XeGxM97lVAP6jn8qNGAvvvEXIBMFu9AIyj0HC/K5A=="],
 
     "@radix-ui/react-compose-refs": ["@radix-ui/react-compose-refs@1.1.7", "", { "peerDependencies": { "@types/react": "*", "react": "^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc" }, "optionalPeers": ["@types/react"] }, "sha512-e6g9aoeXgkZmhXjQAgEYEfZp9Pn7xu/RquJI2SkR+QvAZy6rMP2zUcZJOXcmzAL2/arwQrx69L+3KfkJsqNG7Q=="],
 
