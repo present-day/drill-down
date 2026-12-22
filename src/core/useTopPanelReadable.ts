@@ -29,8 +29,11 @@ export function useTopPanelReadable(
     // The primitives hide the rest of the page in effects of their own.
     if (openPanels.length > 1) setTimeout(showTopPanel, 0)
     return () => {
-      openPanels.splice(openPanels.indexOf(element), 1)
-      if (openPanels.length > 0) setTimeout(showTopPanel, 0)
+      const index = openPanels.indexOf(element)
+      openPanels.splice(index, 1)
+      // Under the top one nothing changes, and a modal the app opened over the
+      // panels may be what hides them.
+      if (index > 0 && index === openPanels.length) setTimeout(showTopPanel, 0)
     }
   }, [part, open])
 }

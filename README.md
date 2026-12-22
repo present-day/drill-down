@@ -48,18 +48,22 @@ function Tables({ tables }) {
   return (
     <>
       <button onClick={() => stack.push({ type: 'table', ids: ['a'] })}>Table A</button>
-      {stack.levels.map((level, index) => (
-        <DrillDown
-          key={index}
-          open
-          backClose={false}
-          onOpenChange={() => stack.close(index)}
-          onBack={() => stack.close(index)}
-          title={tables[level.ids[0]].name}
-        >
-          …
-        </DrillDown>
-      ))}
+      {stack.levels.map((level, index) => {
+        const table = tables[level.ids[0]]
+        if (!table) return null
+        return (
+          <DrillDown
+            key={index}
+            open
+            backClose={false}
+            onOpenChange={() => stack.close(index)}
+            onBack={() => stack.close(index)}
+            title={table.name}
+          >
+            …
+          </DrillDown>
+        )
+      })}
     </>
   )
 }
@@ -73,7 +77,7 @@ function Tables({ tables }) {
 | `close(index?)` | Closes that level and everything above it, or the top level. It steps back to the entry the level was opened from, so the next Back doesn't reopen it |
 | `replace(levels)` | Rewrites the current entry, as when ids changed |
 
-In Next.js, pass the query the router is rendering: `useUrlStack('sheets', { search: useSearchParams().toString() })`. The levels then change together with the page and are there on the server. `encodeStack` and `decodeStack` build and read the param's value, for links.
+In Next.js, pass the router's query, `useUrlStack('sheets', { search: useSearchParams().toString() })`, so the levels are there on the server. Once the page has hydrated they follow the address bar. `encodeStack` and `decodeStack` build and read the param's value, for links. A page can have several stacks under different params, as long as only one is open at a time.
 
 ### Back swipes
 

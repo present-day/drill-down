@@ -23,11 +23,11 @@ const historyState = () =>
     unknown
   > | null
 
-function decodeId(id: string) {
+function decode(part: string) {
   try {
-    return decodeURIComponent(id)
+    return decodeURIComponent(part)
   } catch {
-    return id
+    return part
   }
 }
 
@@ -37,7 +37,9 @@ export function decodeStack(value: string | null | undefined): UrlStackLevel[] {
   return value.split('|').flatMap((part) => {
     const [type, ids = ''] = part.trim().split(':')
     if (!type) return []
-    return [{ type, ids: ids.split(',').filter(Boolean).map(decodeId) }]
+    return [
+      { type: decode(type), ids: ids.split(',').filter(Boolean).map(decode) },
+    ]
   })
 }
 
@@ -46,8 +48,8 @@ export function encodeStack(levels: readonly UrlStackLevel[]): string {
   return levels
     .map(({ type, ids }) =>
       ids.length > 0
-        ? `${type}:${ids.map(encodeURIComponent).join(',')}`
-        : type,
+        ? `${encodeURIComponent(type)}:${ids.map(encodeURIComponent).join(',')}`
+        : encodeURIComponent(type),
     )
     .join('|')
 }
@@ -152,7 +154,16 @@ function runTasks(timedOut = false) {
   stepTimer = undefined
   let late = timedOut
   while (tasks[0]) {
-    if (!tasks[0](late)) {
+    let done = true
+    try {
+      done = tasks[0](late)
+    } catch (error) {
+      tasks.shift()
+      // Whatever was waiting behind it still runs.
+      if (tasks[0]) stepTimer = setTimeout(() => runTasks(), 0)
+      throw error
+    }
+    if (!done) {
       stepTimer = setTimeout(() => runTasks(true), STEP_TIMEOUT_MS)
       return
     }

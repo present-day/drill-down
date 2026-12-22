@@ -59,6 +59,11 @@ describe('the URL format', () => {
     expect(decodeStack(encodeStack(levels))).toEqual(levels)
   })
 
+  it('round-trips a type with separators in it', () => {
+    const levels = [{ type: 'table:detail|x', ids: ['a'] }]
+    expect(decodeStack(encodeStack(levels))).toEqual(levels)
+  })
+
   it('reads a level without ids, and drops what it cannot read', () => {
     expect(decodeStack('add')).toEqual([{ type: 'add', ids: [] }])
     expect(decodeStack('||:x|table:%E0')).toEqual([
@@ -219,11 +224,27 @@ describe('useUrlStack', () => {
     expect(url()).toBe(page)
   })
 
-  it('shows the levels the router is rendering, when given its query', () => {
-    start('?sheets=table:a')
-    const view = render(<Stack search="sheets=group:a,b" />)
+  it('still takes later actions after one that could not be written', async () => {
+    start()
+    render(<Stack />)
+    // Half of a surrogate pair, which has no URL encoding.
+    expect(() => stack.push({ type: 'table', ids: ['\uD800'] })).toThrow()
+    act(() => stack.push(table))
+    await settle()
+    expect(shown()).toBe('table:a')
+  })
+
+  it('follows the address bar when the router is stuck on an older query', async () => {
+    start()
+    const stuck = 'sheets=group:a,b'
+    const view = render(<Stack search="" />)
+    act(() => stack.push(group))
+    await settle()
+    view.rerender(<Stack search={stuck} />)
     expect(shown()).toBe('group:a,b')
-    view.rerender(<Stack search="" />)
+
+    await back()
+    view.rerender(<Stack search={stuck} />)
     expect(shown()).toBe('')
   })
 

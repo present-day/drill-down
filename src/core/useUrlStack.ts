@@ -13,9 +13,9 @@ import {
 
 export type UrlStackOptions = {
   /**
-   * The query string your router is rendering, such as
-   * `useSearchParams().toString()` in Next.js. The levels then change together
-   * with the page and are there on the server. Defaults to the address bar's.
+   * The query string to render on the server and while hydrating, such as
+   * `useSearchParams().toString()` in Next.js. After that the levels follow
+   * the address bar. Without it, nothing is open until the page has hydrated.
    */
   search?: string
 }
@@ -37,26 +37,24 @@ export type UrlStack = {
   replace: (levels: UrlStackLevel[]) => void
 }
 
-const serverValue = () => ''
-
 /**
  * Keeps a stack of drill-down levels in a query param, as
  * `?param=type:id,id|type:id`, so Back, a reload and a shared link all restore
  * it. Give the panels it opens `backClose={false}`: the URL is their history.
+ * A page can have several, under different params, open one at a time.
  */
 export function useUrlStack(
   param: string,
   { search }: UrlStackOptions = {},
 ): UrlStack {
-  const current = useSyncExternalStore(
+  // Not `search` on the client: Next.js leaves useSearchParams on the old query
+  // when Back is pressed while it is still refetching the page for an earlier
+  // one, and the level would stay open.
+  const value = useSyncExternalStore(
     subscribe,
     () => readStack(param),
-    serverValue,
+    () => new URLSearchParams(search).get(param) ?? '',
   )
-  const value =
-    search === undefined
-      ? current
-      : (new URLSearchParams(search).get(param) ?? '')
 
   const levels = useMemo(() => decodeStack(value), [value])
   const actions = useMemo(
