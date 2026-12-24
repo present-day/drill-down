@@ -62,12 +62,19 @@ export function Layout({
 
   useEffect(() => () => clearTimeout(leaveTimer.current), [])
   useEffect(() => {
-    if (!open) setFooterLeaving(false)
+    if (open) return
+    clearTimeout(leaveTimer.current)
+    setFooterLeaving(false)
   }, [open])
 
   useTopPanelReadable(headerRef, open)
 
   const footerOpen = open && footer != null && !footerLeaving
+
+  const onBackRef = useRef(onBack)
+  useEffect(() => {
+    onBackRef.current = onBack
+  })
 
   const goBack = () => {
     if (!onBack) return
@@ -79,7 +86,7 @@ export function Layout({
     clearTimeout(leaveTimer.current)
     leaveTimer.current = setTimeout(() => {
       setFooterLeaving(false)
-      onBack()
+      onBackRef.current?.()
     }, FOOTER_SLIDE_MS)
   }
 

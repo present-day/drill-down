@@ -1,9 +1,17 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { ComponentType } from 'react'
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest'
 
 import { DrillDown as BaseUIDrillDown } from '../base-ui'
 import type { DrillDownProps } from '../core/props'
@@ -92,6 +100,27 @@ function Tables({ DrillDown }: { DrillDown: ComponentType<DrillDownProps> }) {
 }
 
 describe.each(adapters)('%s DrillDown exit', (_name, DrillDown) => {
+  it('forgets a pending back once it starts closing', async () => {
+    const onBack = vi.fn()
+    const tree = (open: boolean) => (
+      <DrillDown
+        open={open}
+        onOpenChange={() => {}}
+        title="t"
+        footer="Save"
+        backClose={false}
+        onBack={onBack}
+      />
+    )
+    const { rerender } = render(tree(true))
+    await settle()
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    rerender(tree(false))
+    await act(() => new Promise((r) => setTimeout(r, 350)))
+    expect(panel()).not.toBeNull()
+    expect(onBack).not.toHaveBeenCalled()
+  })
+
   const sheet = (open: boolean) => (
     <DrillDown open={open} onOpenChange={() => {}} backClose={false} title="t">
       body

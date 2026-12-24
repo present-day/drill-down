@@ -373,6 +373,30 @@ describe.each(adapters)('%s DrillDown', (name, DrillDown) => {
     expect(depth()).toBe(1)
   })
 
+  it('stops at the top level when Back is pressed twice', () => {
+    vi.useFakeTimers()
+    const onBack = vi.fn()
+    const tree = (level: number) => (
+      <DrillDown
+        open
+        onOpenChange={() => {}}
+        title="t"
+        footer="Save"
+        backClose={false}
+        level={level}
+        onBack={level > 0 ? onBack : undefined}
+      />
+    )
+    const { rerender } = render(tree(1))
+    const back = screen.getByRole('button', { name: 'Back' })
+    fireEvent.click(back)
+    fireEvent.click(back)
+    rerender(tree(0))
+    act(() => vi.advanceTimersByTime(1000))
+    vi.useRealTimers()
+    expect(onBack).toHaveBeenCalledOnce()
+  })
+
   it('slides the footer away before going back', async () => {
     const onBackSpy = vi.fn()
     render(<Levels initialLevel={1} footer="Save" onBackSpy={onBackSpy} />)
