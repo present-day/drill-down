@@ -1,5 +1,5 @@
 import * as Dialog from '@radix-ui/react-dialog'
-import { forwardRef, useRef } from 'react'
+import { forwardRef, type RefObject, useRef } from 'react'
 
 import { BackEntries } from '../core/BackEntries'
 import { useSkipsExit } from '../core/browserBack'
@@ -8,6 +8,21 @@ import { Layout } from '../core/Layout'
 import { mergeRefs } from '../core/mergeRefs'
 import { panelClassName } from '../core/panelClassName'
 import type { DrillDownProps } from '../core/props'
+
+/**
+ * What had focus when the panel opened. Radix gives focus back only to its own
+ * `Dialog.Trigger`, and a panel opened through `open` has none.
+ */
+function useOpener(open: boolean): RefObject<Element | null> {
+  const openerRef = useRef<Element | null>(null)
+  const wasOpen = useRef(false)
+  // Read while rendering: Radix has moved focus into the panel by the time an
+  // effect here would run.
+  if (open && !wasOpen.current && typeof document !== 'undefined')
+    openerRef.current = document.activeElement
+  wasOpen.current = open
+  return openerRef
+}
 
 export const DrillDown = forwardRef<HTMLDivElement, DrillDownProps>(
   function DrillDown(
@@ -34,6 +49,7 @@ export const DrillDown = forwardRef<HTMLDivElement, DrillDownProps>(
   ) {
     const panelRef = useRef<HTMLDivElement>(null)
     const instant = useSkipsExit(open) ? '' : undefined
+    const openerRef = useOpener(open)
 
     return (
       <>
@@ -62,6 +78,15 @@ export const DrillDown = forwardRef<HTMLDivElement, DrillDownProps>(
                   keepOpenOnInteractOutside?.(target)
                 )
                   event.preventDefault()
+              }}
+              onCloseAutoFocus={() => {
+                const opener = openerRef.current
+                const focused = document.activeElement
+                // Focus that already moved elsewhere, as after a press on the
+                // page behind a non-modal panel, stays where it is.
+                const lost = !focused || focused === document.body
+                if (lost && opener instanceof HTMLElement && opener.isConnected)
+                  opener.focus()
               }}
               onEscapeKeyDown={(event) => {
                 if (
