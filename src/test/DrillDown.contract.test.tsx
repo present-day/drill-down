@@ -45,6 +45,28 @@ afterEach(async () => {
   window.history.replaceState(null, '', '/')
 })
 
+function CloseDeep({
+  DrillDown,
+}: {
+  DrillDown: ComponentType<DrillDownProps>
+}) {
+  const [open, setOpen] = useState(true)
+  return (
+    <DrillDown
+      open={open}
+      onOpenChange={setOpen}
+      title="t"
+      level={2}
+      onBack={() => {}}
+      headerSuffix={
+        <button type="button" onClick={() => setOpen(false)}>
+          done
+        </button>
+      }
+    />
+  )
+}
+
 describe.each(adapters)('%s DrillDown', (name, DrillDown) => {
   function Levels({
     initialLevel = 0,
@@ -309,25 +331,8 @@ describe.each(adapters)('%s DrillDown', (name, DrillDown) => {
   })
 
   it('drops every entry when it closes from a deep level', async () => {
-    function CloseDeep() {
-      const [open, setOpen] = useState(true)
-      return (
-        <DrillDown
-          open={open}
-          onOpenChange={setOpen}
-          title="t"
-          level={2}
-          onBack={() => {}}
-          headerSuffix={
-            <button type="button" onClick={() => setOpen(false)}>
-              done
-            </button>
-          }
-        />
-      )
-    }
     window.history.replaceState(null, '', '/venue')
-    render(<CloseDeep />)
+    render(<CloseDeep DrillDown={DrillDown} />)
     await settle()
     expect(depth()).toBe(3)
 

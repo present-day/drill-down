@@ -32,23 +32,16 @@ function browserBack(hasUAVisualTransition: boolean) {
 // jsdom never runs a CSS animation, so an exit that animates never ends and
 // leaves the panel mounted, as long as the adapters can see the animation:
 // - Radix keeps one computed style and reads animationName from it later. A
-//   browser's is live; jsdom's is a snapshot, and it leaves animationName at
-//   "none" when the shorthand holds a var(). Serve a live one with the name
-//   taken from the shorthand.
+//   browser's is live; jsdom's is a snapshot. Serve a live one.
 // - Base UI exits with a transition while the panel has [data-ending-style],
 //   and asks getAnimations(), which jsdom lacks: report it as running.
 const originalGetAnimations = Element.prototype.getAnimations
 const originalGetComputedStyle = window.getComputedStyle
-const animationName = (style: CSSStyleDeclaration) => {
-  const shorthand = style.animation.trim()
-  return shorthand && shorthand !== 'none' ? shorthand.split(/\s+/)[0] : 'none'
-}
 beforeAll(() => {
   window.getComputedStyle = (element, pseudo) =>
     new Proxy(originalGetComputedStyle(element, pseudo), {
       get(_, key) {
         const live = originalGetComputedStyle(element, pseudo)
-        if (key === 'animationName') return animationName(live)
         const value = Reflect.get(live, key)
         return typeof value === 'function' ? value.bind(live) : value
       },
@@ -67,7 +60,7 @@ beforeAll(() => {
       this.hasAttribute('data-ending-style') &&
       transition !== '' &&
       transition !== 'none'
-    if (!transitioning && animationName(style) === 'none') return []
+    if (!transitioning && style.animationName === 'none') return []
     return [
       { finished: new Promise(() => {}), playState: 'running' },
     ] as unknown as Animation[]
@@ -83,6 +76,20 @@ afterEach(async () => {
   await settle()
   browserBack(false)
 })
+
+function Tables({ DrillDown }: { DrillDown: ComponentType<DrillDownProps> }) {
+  const stack = useUrlStack('sheets')
+  return (
+    <DrillDown
+      open={stack.levels.length > 0}
+      onOpenChange={() => {}}
+      backClose={false}
+      title="t"
+    >
+      body
+    </DrillDown>
+  )
+}
 
 describe.each(adapters)('%s DrillDown exit', (_name, DrillDown) => {
   const sheet = (open: boolean) => (
@@ -131,11 +138,7 @@ describe.each(adapters)('%s DrillDown exit', (_name, DrillDown) => {
     const navigation = new EventTarget()
     Object.assign(window, { navigation })
     window.history.replaceState(null, '', '/venue?sheets=table:a')
-    function Tables() {
-      const stack = useUrlStack('sheets')
-      return sheet(stack.levels.length > 0)
-    }
-    render(<Tables />)
+    render(<Tables DrillDown={DrillDown} />)
     await settle()
 
     window.history.replaceState(null, '', '/venue')

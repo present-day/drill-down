@@ -47,7 +47,9 @@ function Tables({ tables }) {
   const stack = useUrlStack('sheets') // ?sheets=group:a,b|table:a
   return (
     <>
-      <button onClick={() => stack.push({ type: 'table', ids: ['a'] })}>Table A</button>
+      <button onClick={() => stack.push({ type: 'table', ids: ['a'] })}>
+        Table A
+      </button>
       {stack.levels.map((level, index) => {
         const table = tables[level.ids[0]]
         if (!table) return null
@@ -69,13 +71,13 @@ function Tables({ tables }) {
 }
 ```
 
-| | |
-|---|---|
-| `levels` | Open levels, bottom first: `{ type, ids }[]`. Look the ids up in your own data, and skip any that are gone |
-| `push(level)` | Opens one more level. Back closes it |
-| `open(levels)` | Opens these levels in place of the current ones, as one step for Back |
-| `close(index?)` | Closes that level and everything above it, or the top level. It steps back to the entry the level was opened from, so the next Back doesn't reopen it |
-| `replace(levels)` | Rewrites the current entry, as when ids changed |
+|                   |                                                                                                                                                       |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `levels`          | Open levels, bottom first: `{ type, ids }[]`. Look the ids up in your own data, and skip any that are gone                                            |
+| `push(level)`     | Opens one more level. Back closes it                                                                                                                  |
+| `open(levels)`    | Opens these levels in place of the current ones, as one step for Back                                                                                 |
+| `close(index?)`   | Closes that level and everything above it, or the top level. It steps back to the entry the level was opened from, so the next Back doesn't reopen it |
+| `replace(levels)` | Rewrites the current entry, as when ids changed                                                                                                       |
 
 In Next.js, pass the router's query, `useUrlStack('sheets', { search: useSearchParams().toString() })`, so the levels are there on the server. Once the page has hydrated they follow the address bar. In browsers without the Navigation API, a change made outside this hook shows on the next render, which a router passing `search` triggers. `encodeStack` and `decodeStack` build and read the param's value, for links. A page can have several stacks under different params, as long as only one is open at a time.
 
@@ -83,29 +85,29 @@ In Next.js, pass the router's query, `useUrlStack('sheets', { search: useSearchP
 
 When the browser has already slid the page away for a back swipe (Chromium reports this as `hasUAVisualTransition`), a panel that closes in reply leaves without its own exit animation, so it isn't shown leaving twice. This holds whether the panel or your own history code closes it.
 
-| Prop | Type | |
-|---|---|---|
-| `open` | `boolean` | |
-| `onOpenChange` | `(open: boolean) => void` | |
-| `title` | `ReactNode` | Labels the dialog |
-| `description` | `ReactNode` | Read by screen readers only |
-| `level` | `number` | Steps drilled in, from 0. Each level above 0 gets a history entry. Default `0` |
-| `onBack` | `() => void` | Shows a back button in the header; Back calls it above level 0 |
-| `footer` | `ReactNode` | Sticks to the bottom and slides away before `onBack` runs |
-| `side` | `'left' \| 'right'` | Default `'right'` |
-| `modal` | `boolean` | Traps focus and locks page scroll. Default `true` |
-| `overlay` | `boolean` | Dims the page behind the panel. Default `false` |
-| `scrollLock` | `boolean` | `false` leaves page scroll to your app; focus still stays in the panel. Under Radix a visible `overlay` locks scroll anyway, and under Base UI the page also takes presses again. Default `true` |
-| `keepOpenOnInteractOutside` | `(target: Element) => boolean` | Asked with the element outside the panel that was pressed or took focus. Return `true` to keep the panel open, as for a toast |
-| `backClose` | `boolean` | `false` leaves history alone, for panels whose open state is already in the URL, as with `useUrlStack`. Default `true` |
-| `isDirty` | `() => boolean` | When true, a Back that would close the panel calls `onDirtyBack` instead |
-| `onDirtyBack` | `() => void` | Show your discard prompt here |
-| `headerPrefix`, `headerSuffix` | `ReactNode` | Replace the back and close buttons |
-| `labels` | `{ back?, close? }` | Accessible names of the header buttons. Default "Back" and "Close" |
-| `icons` | `{ back?, close? }` | Drawn inside the header buttons in place of the chevron and cross |
-| `keepOpenOnEscape` | `(event: KeyboardEvent) => boolean` | Return `true` to keep the panel open on an Escape inside it, as while something of your own is open over it |
-| `keyboardAware` | `boolean` | Lifts the footer above the on-screen keyboard |
-| `container` | `HTMLElement \| null` | Element the panel renders into. Default `document.body` |
+| Prop                           | Type                                |                                                                                                                                                                                                  |
+| ------------------------------ | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `open`                         | `boolean`                           |                                                                                                                                                                                                  |
+| `onOpenChange`                 | `(open: boolean) => void`           |                                                                                                                                                                                                  |
+| `title`                        | `ReactNode`                         | Labels the dialog                                                                                                                                                                                |
+| `description`                  | `ReactNode`                         | Read by screen readers only                                                                                                                                                                      |
+| `level`                        | `number`                            | Steps drilled in, from 0. Each level above 0 gets a history entry. Default `0`                                                                                                                   |
+| `onBack`                       | `() => void`                        | Shows a back button in the header; Back calls it above level 0                                                                                                                                   |
+| `footer`                       | `ReactNode`                         | Sticks to the bottom and slides away before `onBack` runs                                                                                                                                        |
+| `side`                         | `'left' \| 'right'`                 | Default `'right'`                                                                                                                                                                                |
+| `modal`                        | `boolean`                           | Traps focus and locks page scroll. Default `true`                                                                                                                                                |
+| `overlay`                      | `boolean`                           | Dims the page behind the panel. Default `false`                                                                                                                                                  |
+| `scrollLock`                   | `boolean`                           | `false` leaves page scroll to your app; focus still stays in the panel. Under Radix a visible `overlay` locks scroll anyway, and under Base UI the page also takes presses again. Default `true` |
+| `keepOpenOnInteractOutside`    | `(target: Element) => boolean`      | Asked with the element outside the panel that was pressed or took focus. Return `true` to keep the panel open, as for a toast                                                                    |
+| `backClose`                    | `boolean`                           | `false` leaves history alone, for panels whose open state is already in the URL, as with `useUrlStack`. Default `true`                                                                           |
+| `isDirty`                      | `() => boolean`                     | When true, a Back that would close the panel calls `onDirtyBack` instead                                                                                                                         |
+| `onDirtyBack`                  | `() => void`                        | Show your discard prompt here                                                                                                                                                                    |
+| `headerPrefix`, `headerSuffix` | `ReactNode`                         | Replace the back and close buttons                                                                                                                                                               |
+| `labels`                       | `{ back?, close? }`                 | Accessible names of the header buttons. Default "Back" and "Close"                                                                                                                               |
+| `icons`                        | `{ back?, close? }`                 | Drawn inside the header buttons in place of the chevron and cross                                                                                                                                |
+| `keepOpenOnEscape`             | `(event: KeyboardEvent) => boolean` | Return `true` to keep the panel open on an Escape inside it, as while something of your own is open over it                                                                                      |
+| `keyboardAware`                | `boolean`                           | Lifts the footer above the on-screen keyboard                                                                                                                                                    |
+| `container`                    | `HTMLElement \| null`               | Element the panel renders into. Default `document.body`                                                                                                                                          |
 
 `DrillDownTitle` gives a title a second line: `<DrillDownTitle meta="Pinewood">Table 4</DrillDownTitle>`.
 
