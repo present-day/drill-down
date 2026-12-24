@@ -43,7 +43,9 @@ function leftEdgesWhile(page: Page, buttonName: string) {
       const ending = () =>
         dialog.getAnimations().some((animation) => {
           const end = Number(animation.effect?.getComputedTiming().endTime)
+          // A shorter one would go unseen.
           return (
+            end > 100 &&
             animation.playState === 'running' &&
             end - Number(animation.currentTime) < 20
           )
