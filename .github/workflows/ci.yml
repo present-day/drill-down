@@ -28,6 +28,7 @@ jobs:
       - run: bun run test
       - run: bun run build
       - run: bun run test:size
+      - run: bun run test:package
       - run: bun run storybook:build
 
   browsers:
