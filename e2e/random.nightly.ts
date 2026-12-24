@@ -34,7 +34,8 @@ const read = (page: Page) =>
           !dialog.hasAttribute('data-closed') &&
           !dialog.hasAttribute('data-ending-style'),
       ).length,
-      depth: window.overlayDepth(),
+      // Not there yet on a page that Back has only just loaded.
+      depth: window.overlayDepth?.() ?? 0,
       inert:
         !!document.querySelector('#root[inert],#root[aria-hidden=true]') ||
         getComputedStyle(document.body).pointerEvents === 'none',
