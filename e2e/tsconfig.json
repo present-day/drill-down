@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["node", "vite/client"],
+    "paths": {
+      "@present-day/drill-down": ["../src/index.ts"],
+      "@present-day/drill-down/base-ui": ["../src/base-ui/index.ts"]
+    }
+  },
+  "include": ["."],
+  "exclude": []
+}
