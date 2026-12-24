@@ -38,9 +38,23 @@ function leftEdgesWhile(page: Page, buttonName: string) {
     button.click()
     return new Promise<number[]>((resolve) => {
       const edges: number[] = []
+      // In an animation's last frame WebKit can answer with the transform of an
+      // earlier one, which isn't where the panel is.
+      const ending = () =>
+        dialog.getAnimations().some((animation) => {
+          const end = Number(animation.effect?.getComputedTiming().endTime)
+          // A shorter one would go unseen.
+          return (
+            end > 100 &&
+            animation.playState === 'running' &&
+            end - Number(animation.currentTime) < 20
+          )
+        })
       const sample = () => {
         if (!dialog.isConnected) return resolve(edges)
-        edges.push(Math.round(dialog.getBoundingClientRect().left))
+        if (!ending()) {
+          edges.push(Math.round(dialog.getBoundingClientRect().left))
+        }
         requestAnimationFrame(sample)
       }
       requestAnimationFrame(sample)
