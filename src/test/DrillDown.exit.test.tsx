@@ -84,6 +84,20 @@ afterEach(async () => {
   browserBack(false)
 })
 
+function Tables({ DrillDown }: { DrillDown: ComponentType<DrillDownProps> }) {
+  const stack = useUrlStack('sheets')
+  return (
+    <DrillDown
+      open={stack.levels.length > 0}
+      onOpenChange={() => {}}
+      backClose={false}
+      title="t"
+    >
+      body
+    </DrillDown>
+  )
+}
+
 describe.each(adapters)('%s DrillDown exit', (_name, DrillDown) => {
   const sheet = (open: boolean) => (
     <DrillDown open={open} onOpenChange={() => {}} backClose={false} title="t">
@@ -131,11 +145,7 @@ describe.each(adapters)('%s DrillDown exit', (_name, DrillDown) => {
     const navigation = new EventTarget()
     Object.assign(window, { navigation })
     window.history.replaceState(null, '', '/venue?sheets=table:a')
-    function Tables() {
-      const stack = useUrlStack('sheets')
-      return sheet(stack.levels.length > 0)
-    }
-    render(<Tables />)
+    render(<Tables DrillDown={DrillDown} />)
     await settle()
 
     window.history.replaceState(null, '', '/venue')
