@@ -10,13 +10,8 @@ const BUDGETS = [
   { code: "export * from './dist/base-ui.js'", js: 6100, css: 1342 },
 ]
 
-const gzipped = (files, extension) =>
-  files
-    .filter((file) => file.path.endsWith(extension))
-    .reduce((sum, file) => sum + gzipSync(file.contents).length, 0)
-
 let over = false
-for (const { code, js, css } of BUDGETS) {
+for (const { code, js, css = 0 } of BUDGETS) {
   const { outputFiles } = await build({
     stdin: { contents: code, resolveDir: path.join(import.meta.dirname, '..') },
     bundle: true,
@@ -26,11 +21,16 @@ for (const { code, js, css } of BUDGETS) {
     outdir: '/',
     external: ['react', 'react-dom', '@radix-ui/*', '@base-ui/*'],
   })
+  const size = (extension) =>
+    outputFiles
+      .filter((file) => file.path.endsWith(extension))
+      .reduce((sum, file) => sum + gzipSync(file.contents).length, 0)
   for (const [extension, budget] of [
     ['.js', js],
     ['.css', css],
   ]) {
-    const actual = gzipped(outputFiles, extension)
+    const actual = size(extension)
+    if (!actual && !budget) continue
     if (actual > budget) over = true
     console.log(
       `${actual > budget ? 'OVER' : 'ok'}  ${actual} of ${budget} bytes of ${extension}: ${code}`,
