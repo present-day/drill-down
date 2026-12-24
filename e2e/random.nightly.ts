@@ -87,6 +87,9 @@ for (const seed of randomSeeds()) {
         if (found) return found
       }
 
+      // An overlay opened by the last step may not be on the page yet.
+      const settled = await sound()
+      if (settled) return settled
       log.push('Escape until closed')
       for (let press = 0; press < 6 && (await read(page)).open; press++) {
         await page.keyboard.press('Escape')
