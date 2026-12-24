@@ -56,6 +56,28 @@ afterEach(async () => {
   await settle()
 })
 
+function Router({ url, navigation }: { url: string; navigation: EventTarget }) {
+  useInsertionEffect(() => {
+    window.history.replaceState(null, '', url)
+    navigation.dispatchEvent(new Event('currententrychange'))
+  }, [url, navigation])
+  return null
+}
+
+function Overlay({
+  open,
+  onClose,
+  children,
+}: {
+  open: boolean
+  onClose: () => void
+  children?: React.ReactNode
+}) {
+  useBackClose({ open, onClose })
+  closeOverlay = onClose
+  return <>{children}</>
+}
+
 describe('the URL format', () => {
   it('round-trips levels, including ids with separators in them', () => {
     const levels = [group, { type: 'note', ids: ['a|b:c,d', '50%'] }]
@@ -243,16 +265,9 @@ describe('useUrlStack', () => {
     Object.assign(window, { navigation })
     const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
     const page = start()
-    function Router({ url }: { url: string }) {
-      useInsertionEffect(() => {
-        window.history.replaceState(null, '', url)
-        navigation.dispatchEvent(new Event('currententrychange'))
-      }, [url])
-      return null
-    }
     const view = (url: string) => (
       <>
-        <Router url={url} />
+        <Router url={url} navigation={navigation} />
         <Memoed />
       </>
     )
@@ -304,20 +319,6 @@ describe('useUrlStack', () => {
 })
 
 describe('useUrlStack with overlays on back-stack', () => {
-  function Overlay({
-    open,
-    onClose,
-    children,
-  }: {
-    open: boolean
-    onClose: () => void
-    children?: React.ReactNode
-  }) {
-    useBackClose({ open, onClose })
-    closeOverlay = onClose
-    return <>{children}</>
-  }
-
   it('closes a level in the same tap as a drawer open over it', async () => {
     const page = start()
     let drawerOpen = false
