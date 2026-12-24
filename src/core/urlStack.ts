@@ -4,8 +4,8 @@ import {
   onHistoryStep,
 } from '@present-day/back-stack'
 
-// First, so its popstate listener has noted the browser's own back animation
-// by the time the one here closes a level.
+// First, so its listener has noted the browser's own back animation by the
+// time the one here closes a level.
 import './browserBack'
 
 export type UrlStackLevel = {
