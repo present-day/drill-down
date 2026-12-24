@@ -217,9 +217,12 @@
   transition: none !important;
 }
 
+/* The selectors match the ones above that set a duration, so these win. */
 @media (prefers-reduced-motion: reduce) {
   .dd-panel,
-  .dd-overlay,
+  .dd-panel[data-state],
+  .dd-overlay[data-visible],
+  .dd-overlay[data-visible][data-state],
   .dd-footer {
     transition-duration: 0s;
     animation-duration: 0s;
