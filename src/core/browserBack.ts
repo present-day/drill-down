@@ -1,3 +1,4 @@
+import { onHistoryStep } from '@present-day/back-stack'
 import { useState } from 'react'
 
 // A back swipe in Chromium slides the page away itself, then fires popstate
@@ -7,20 +8,20 @@ const WINDOW_MS = 1000
 
 let animatedBackAt = Number.NEGATIVE_INFINITY
 
+// Through back-stack, whose listener runs first and closes panels from
+// inside it: a listener added to the window here would record the flag only
+// after the close had rendered.
+onHistoryStep((event) => {
+  animatedBackAt = (
+    event as PopStateEvent & {
+      hasUAVisualTransition?: boolean
+    }
+  ).hasUAVisualTransition
+    ? performance.now()
+    : Number.NEGATIVE_INFINITY
+})
+
 if (typeof window !== 'undefined') {
-  window.addEventListener(
-    'popstate',
-    (event) => {
-      animatedBackAt = (
-        event as PopStateEvent & {
-          hasUAVisualTransition?: boolean
-        }
-      ).hasUAVisualTransition
-        ? performance.now()
-        : Number.NEGATIVE_INFINITY
-    },
-    true,
-  )
   // The user doing anything else means a close from here on is theirs.
   const forget = () => {
     animatedBackAt = Number.NEGATIVE_INFINITY

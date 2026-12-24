@@ -113,6 +113,8 @@ When the browser has already slid the page away for a back swipe (Chromium repor
 
 Without `onBack` or `headerSuffix`, the header shows a close button, so the panel can always be dismissed on a touch screen.
 
+When the panel closes, focus returns to what had it when the panel opened. With `prefers-reduced-motion`, the panel, overlay and footer move at once.
+
 Escape closes the panel only when it comes from inside the panel, or when nothing has focus. An Escape pressed in a drawer or menu open on top of the panel doesn't close the panel.
 
 ### Theming
@@ -125,6 +127,8 @@ The panel reads these custom properties: `--drill-down-width` (`28rem`), `--dril
 bun run test
 bun run storybook
 bun run build
+bun run test:size   # gzipped size against its budget
+bun run test:e2e    # both adapters in Chromium, Firefox and WebKit, against the build
 ```
 
 ## Publishing (maintainers)
