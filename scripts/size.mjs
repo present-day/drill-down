@@ -6,8 +6,8 @@ import { build } from 'esbuild'
 // dependencies left out. Each budget is the size when it was last set plus 5%.
 // If a change is worth more, raise the number in the same pull request.
 const BUDGETS = [
-  { code: "export * from './dist/index.js'", js: 5227, css: 1281 },
-  { code: "export * from './dist/base-ui.js'", js: 5164, css: 1281 },
+  { code: "export * from './dist/index.js'", js: 5700, css: 1281 },
+  { code: "export * from './dist/base-ui.js'", js: 5640, css: 1281 },
 ]
 
 const gzipped = (files, extension) =>

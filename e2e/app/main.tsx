@@ -1,6 +1,6 @@
 import './style.css'
 
-import { backStackDepth } from '@present-day/back-stack'
+import { backStackDepth, useBackClose } from '@present-day/back-stack'
 import {
   type DrillDownProps,
   encodeStack,
@@ -98,6 +98,33 @@ const URL_TABLES = [
   { id: 'b', name: 'Table 2' },
 ]
 
+/** A drawer over a level, with a button that closes both in one tap. */
+function TableFilter({ onApply }: { onApply: () => void }) {
+  const [open, setOpen] = useState(false)
+  useBackClose({ open, onClose: () => setOpen(false) })
+  return (
+    <>
+      <p>Tournament blue</p>
+      <button type="button" onClick={() => setOpen(true)}>
+        Filter
+      </button>
+      {open && (
+        <section aria-label="Filter">
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false)
+              onApply()
+            }}
+          >
+            Apply and close the table
+          </button>
+        </section>
+      )}
+    </>
+  )
+}
+
 function TablesInTheUrl() {
   const stack = useUrlStack('sheets')
   return (
@@ -143,7 +170,7 @@ function TablesInTheUrl() {
                 </button>
               ))
             ) : (
-              <p>Tournament blue</p>
+              <TableFilter onApply={close} />
             )}
           </DrillDown>
         )

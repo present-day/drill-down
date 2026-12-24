@@ -1,4 +1,8 @@
-import { backStackDepth, DEPTH_KEY } from '@present-day/back-stack'
+import {
+  backStackDepth,
+  DEPTH_KEY,
+  onHistoryStep,
+} from '@present-day/back-stack'
 
 // First, so its popstate listener has noted the browser's own back animation
 // by the time the one here closes a level.
@@ -241,16 +245,11 @@ export function closeTo(param: string, count: number) {
   })
 }
 
-if (typeof window !== 'undefined') {
-  // Capturing and registered at load, so the URL is settled before a router
-  // reads it, and before back-stack hides an overlay's own step from others.
-  window.addEventListener(
-    'popstate',
-    () => {
-      loadedOverlayEntry = undefined
-      if (stepTimer !== undefined) runTasks()
-      notify()
-    },
-    true,
-  )
-}
+// Through back-stack, which runs its listeners when it loads: the URL is
+// settled before a router reads it, and an overlay's own step, which
+// back-stack keeps from the page's other listeners, is still heard here.
+onHistoryStep(() => {
+  loadedOverlayEntry = undefined
+  if (stepTimer !== undefined) runTasks()
+  notify()
+})

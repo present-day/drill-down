@@ -259,6 +259,23 @@ for (const adapter of ADAPTERS) {
         await expectLeftThePage(page)
       })
 
+      test('one tap closes a drawer and the level under it, at once and with no entry left', async ({
+        page,
+      }) => {
+        await openTableInUrl(page)
+        await press(top(page), 'Filter')
+        await expect.poll(() => depth(page)).toBe(1)
+        await press(top(page), 'Apply and close the table')
+        // Well inside the second the stack waits before it gives up on a step.
+        await expect(levels(page)).toHaveText('group:a,b', { timeout: 600 })
+        await expect.poll(() => depth(page)).toBe(0)
+
+        await page.goBack()
+        await expect(levels(page)).toHaveText('none')
+        await page.goBack()
+        await expectLeftThePage(page)
+      })
+
       test('a reload restores every level, and Back still closes them', async ({
         page,
       }) => {
