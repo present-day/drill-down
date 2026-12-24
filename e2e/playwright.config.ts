@@ -4,7 +4,7 @@ const port = Number(process.env.E2E_PORT ?? 4173)
 
 export default defineConfig({
   testDir: '.',
-  testMatch: '*.e2e.ts',
+  testMatch: process.env.NIGHTLY ? '*.nightly.ts' : '*.e2e.ts',
   outputDir: '../node_modules/.e2e-results',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
