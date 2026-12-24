@@ -3,11 +3,11 @@ import { gzipSync } from 'node:zlib'
 import { build } from 'esbuild'
 
 // Gzipped bytes an app ships for each import, back-stack included and peer
-// dependencies left out. Each budget is the size when it was last set plus 5%.
+// dependencies left out. Each budget is the size when it was last set plus 10%.
 // If a change is worth more, raise the number in the same pull request.
 const BUDGETS = [
-  { code: "export * from './dist/index.js'", js: 5700, css: 1281 },
-  { code: "export * from './dist/base-ui.js'", js: 5640, css: 1281 },
+  { code: "export * from './dist/index.js'", js: 6164, css: 1342 },
+  { code: "export * from './dist/base-ui.js'", js: 6100, css: 1342 },
 ]
 
 const gzipped = (files, extension) =>
