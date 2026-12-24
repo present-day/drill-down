@@ -98,7 +98,11 @@ for (const seed of randomSeeds()) {
 
       log.push('Back')
       await page.waitForTimeout(300)
-      await page.evaluate(() => history.back())
+      // Deferred: this Back leaves the page, and a call still running when
+      // the page goes is reported as an error.
+      await page.evaluate(() => {
+        setTimeout(() => history.back(), 0)
+      })
       return atRest(
         page,
         async () => {
